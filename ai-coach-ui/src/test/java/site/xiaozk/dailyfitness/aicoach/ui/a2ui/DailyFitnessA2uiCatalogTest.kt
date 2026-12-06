@@ -1,6 +1,6 @@
 package site.xiaozk.dailyfitness.aicoach.ui.a2ui
 
-import androidx.a2ui.compose.ui.A2uiMessageProcessor
+import androidx.a2ui.compose.runtime.A2uiMessageProcessor
 import androidx.a2ui.compose.ui.toJsonSchemaMap
 import androidx.a2ui.compose.ui.toJsonSchemaString
 import androidx.a2ui.model.protocol.A2uiComponentPayload

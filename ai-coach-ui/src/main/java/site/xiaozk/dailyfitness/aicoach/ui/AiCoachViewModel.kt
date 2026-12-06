@@ -1,11 +1,11 @@
 package site.xiaozk.dailyfitness.aicoach.ui
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.a2ui.compose.runtime.A2uiMessageParser
-import androidx.a2ui.compose.ui.A2uiMessageProcessor
+import androidx.a2ui.compose.runtime.A2uiMessageProcessor
 import androidx.a2ui.model.processor.A2uiSurfaceModel
 import androidx.a2ui.model.processor.processInput
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.freeletics.flowredux2.FlowReduxStateMachine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers

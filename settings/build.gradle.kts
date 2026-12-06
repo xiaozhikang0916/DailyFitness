@@ -9,6 +9,7 @@ plugins {
 android {
     namespace = "site.xiaozk.dailyfitness.settings"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         minSdk = 28
