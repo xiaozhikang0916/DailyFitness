@@ -55,8 +55,9 @@ private fun SettingsEntry(
     onClick: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(summary) },
         modifier = Modifier.clickable(onClick = onClick),
-    )
+        supportingContent = { Text(summary) },
+    ) {
+        Text(title)
+    }
 }
