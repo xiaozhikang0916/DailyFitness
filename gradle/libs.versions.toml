@@ -27,7 +27,7 @@ navigation3 = "1.2.0"
 lifecycle-viewmodel-navigation3 = "2.11.0"
 hilt-lifecycle-viewmodel-compose = "1.4.0"
 
-vico = "1.6.4"
+vico = "3.4.0"
 
 koog = "1.3.0"
 koog-beta = "1.2.0-beta"
@@ -82,7 +82,6 @@ serializationx-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-co
 datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 
-vico-core = { module = "com.patrykandpatrick.vico:core", version.ref = "vico"}
 vico-compose = { module = "com.patrykandpatrick.vico:compose", version.ref = "vico"}
 vico-compose-m3 = { module = "com.patrykandpatrick.vico:compose-m3", version.ref = "vico"}
 
@@ -100,4 +99,4 @@ a2ui-model = { module = "androidx.a2ui:a2ui-model", version.ref = "a2ui-compose"
 
 [bundles]
 androidx-compose = ["androidx-composeUi", "androidx-composeGraphics", "androidx-composeMaterial", "androidx-composeUiTooling", "androidx-compose-material3", "androidx-lifecycle-viewmodel-compose"]
-vico = ["vico-core", "vico-compose", "vico-compose-m3"]
+vico = ["vico-compose", "vico-compose-m3"]
