@@ -39,6 +39,8 @@ Gradle modules are declared in `settings.gradle`:
 :settings-ui    Settings Compose UI + ViewModels (AI settings, data export)
 :ai-coach       Kotlin Multiplatform module (Android + iOS): AI Coach domain layer
 :ai-coach-ui    AI Coach Compose UI + FlowRedux state machine
+:composeApp     KMP/Compose Multiplatform app shell (currently iOS targets only)
+iosApp          Xcode app target: SwiftUI + ComposeUIViewController (not a Gradle module)
 ```
 
 ### Dependency direction
@@ -210,6 +212,17 @@ derived from repositories; only `active`/`startedAt` are persisted.
 - Real-LLM tests are opt-in: `./gradlew :ai-coach:testAndroidHostTest -Pdeepseek.apiKey=sk-...`
   (or `DEEPSEEK_API_KEY`). Default domain tests use fakes and run offline.
 
+### iOS app shell
+
+- `:composeApp` is currently iOS-only: it hosts the shared Compose UI and exposes
+  `MainViewController()` for Swift. Add an Android target when the Android UI starts consuming it.
+- `iosApp` is a minimal SwiftUI wrapper around `ComposeUIViewController`.
+- `iosApp/iosApp/Info.plist` must keep
+  `CADisableMinimumFrameDurationOnPhone = true`; Compose Multiplatform fails at startup otherwise.
+- The Xcode build phase runs
+  `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode`; do not commit
+  `iosApp/build/` or `composeApp/build/` (already covered by `build/` in `.gitignore`).
+
 ### UI conventions
 
 - One Composable per file where practical, grouped under `page/<feature>/`.
@@ -231,6 +244,14 @@ derived from repositories; only `active`/`startedAt` are persisted.
 
 # Build every variant (release requires signing env vars, see CI below)
 ./gradlew assemble
+
+# Build/link the iOS Compose framework (macOS only)
+./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
+
+# Build the iOS app shell (macOS + Xcode; build/ is git-ignored)
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+  -configuration Debug -sdk iphonesimulator \
+  -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build
 
 # Run all Android unit tests (aggregate task across modules)
 ./gradlew test

@@ -22,6 +22,7 @@ androidx-lifecycle-runtime = "2.11.1"
 androidx-lifecycle-viewmodel-compose = "2.11.1"
 androidx-activity = "1.13.0"
 compose-bom = "2026.12.00"
+compose-multiplatform = "1.13.0"
 room = "2.8.5"
 sqlite = "2.7.1"
 navigation3 = "1.2.2"
@@ -44,6 +45,7 @@ android-library = { id = "com.android.library", version.ref = "android_build_too
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp_version" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 
 
 [libraries]
@@ -78,6 +80,11 @@ androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runt
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle-viewmodel-navigation3" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 
 serializationx-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization"}
 serializationx-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization"}
