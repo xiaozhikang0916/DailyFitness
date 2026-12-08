@@ -46,9 +46,9 @@ jobs:
           java-version: '17'
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
-      # test 为所有模块所有变体的单元测试聚合任务（AGP 任务为 test<Variant>UnitTest）
+      # Android 聚合任务 + KMP 领域模块的 Android host tests
       - name: Run unit tests (all modules)
-        run: ./gradlew test
+        run: ./gradlew test :database:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest
 
   # ===================== main 推送的构建（build 与 test 并行） =====================
 
@@ -95,9 +95,9 @@ jobs:
           java-version: '17'
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
-      # test 为所有模块所有变体的单元测试聚合任务（AGP 任务为 test<Variant>UnitTest）
+      # Android 聚合任务 + KMP 领域模块的 Android host tests
       - name: Run unit tests (all modules)
-        run: ./gradlew test
+        run: ./gradlew test :database:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest
 
   # ===================== tag 触发的 release =====================
 

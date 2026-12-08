@@ -1,23 +1,36 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.serialization)
 }
 
-java {
-    sourceCompatibility = JavaVersion.toVersion(libs.versions.java.get())
-    targetCompatibility = JavaVersion.toVersion(libs.versions.java.get())
-}
-
 kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
-}
+    android {
+        namespace = "site.xiaozk.dailyfitness.repository"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 2
+            }
+        }
+        minSdk = 29
 
-dependencies {
-    implementation(libs.androidx.annotation)
-    implementation(libs.coroutine.core)
-    implementation(libs.serializationx.core)
-    implementation(libs.datetime)
-    implementation(libs.kotlinx.io.core)
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.androidx.annotation)
+            implementation(libs.coroutine.core)
+            implementation(libs.serializationx.core)
+            implementation(libs.datetime)
+            implementation(libs.kotlinx.io.core)
+        }
+    }
 }

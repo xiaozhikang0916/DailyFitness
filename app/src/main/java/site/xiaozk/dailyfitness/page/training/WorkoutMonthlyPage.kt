@@ -118,7 +118,9 @@ fun WorkoutMonthlyPage(
     scaffoldProperty: ScaffoldProperty = ScaffoldProperty(),
 ) {
     val list = remember(page) {
-        page.workoutDays.trainedDate.descendingMap().values.toList()
+        page.workoutDays.trainedDate.entries
+            .sortedByDescending { it.key }
+            .map { it.value }
     }
     val formatter = remember {
         DateTimeFormatterBuilder()

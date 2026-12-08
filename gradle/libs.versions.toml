@@ -23,6 +23,7 @@ androidx-lifecycle-viewmodel-compose = "2.11.1"
 androidx-activity = "1.13.0"
 compose-bom = "2026.12.00"
 room = "2.8.5"
+sqlite = "2.7.1"
 navigation3 = "1.2.2"
 lifecycle-viewmodel-navigation3 = "2.11.1"
 hilt-lifecycle-viewmodel-compose = "1.4.0"
@@ -38,7 +39,8 @@ a2ui-compose = "1.0.0-alpha03"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android_build_tools" }
-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "android_build_tools" }
 android-library = { id = "com.android.library", version.ref = "android_build_tools" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt_version" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp_version" }
@@ -49,6 +51,7 @@ compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "
 [libraries]
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 androidx-test-core-ktx = { module = "androidx.test:core-ktx", version.ref = "androidx-test-core" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-test-ext-junit" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }

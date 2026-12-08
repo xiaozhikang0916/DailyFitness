@@ -31,13 +31,13 @@ Gradle modules are declared in `settings.gradle`:
 ```
 :app            Android application entry point (UI pages, navigation host, DI wiring)
 :session        Workout session feature (foreground service + ongoing notification)
-:database       Room database, DAOs, repository implementations, Hilt DB providers
-:repository     Pure Kotlin/JVM module: interfaces + domain models shared across modules (no Android deps)
+:database       Kotlin Multiplatform module (Android + iOS): Room database, DAOs, repository implementations
+:repository     Kotlin Multiplatform module (Android + iOS): interfaces + domain models shared across modules
 :calendar       Reusable Compose calendar widgets
 :chart          Reusable Compose line-chart widgets (Vico wrapper)
-:settings       Settings logic + data definitions (import/export, settings bindings)
+:settings       Kotlin Multiplatform module (Android + iOS): settings logic + data definitions
 :settings-ui    Settings Compose UI + ViewModels (AI settings, data export)
-:ai-coach       AI Coach domain layer (engine, prompts, LLM plan executor, config store)
+:ai-coach       Kotlin Multiplatform module (Android + iOS): AI Coach domain layer
 :ai-coach-ui    AI Coach Compose UI + FlowRedux state machine
 ```
 
@@ -57,10 +57,13 @@ Gradle modules are declared in `settings.gradle`:
 
 Rules of thumb:
 
-- `:repository` is dependency-free (interfaces + models only) and is depended on by feature/data modules.
-- `:database` **implements** the `:repository` interfaces and provides them via Hilt.
-- `:settings` holds the data definitions and export/import logic only; its Compose UI
-  (including the ViewModels) lives in `:settings-ui`, mirroring `:ai-coach` / `:ai-coach-ui`.
+- `:repository` has no project dependencies (interfaces + models only) and is depended on by feature/data modules.
+- The KMP modules target `android`, `iosArm64` and `iosSimulatorArm64`; `iosX64` is intentionally
+  not enabled because `androidx.annotation:1.11.0` has no `iosX64` variant.
+- `:database` **implements** the `:repository` interfaces and is also a KMP module; its
+  Android/iOS database construction is wired outside the module.
+- `:settings` and `:ai-coach` are also KMP modules and must stay free of `javax.inject`,
+  Hilt and Android APIs in `commonMain`; platform DI wiring lives in the Android app for now.
 - `:settings-ui` never touches the platform file picker: the app injects an
   `ExportDirectoryProvider` (implemented with the Storage Access Framework in `:app`).
 - `:app` is the only module that knows about `MainActivity`, `NavKey`s, and concrete DI graphs.
@@ -88,8 +91,9 @@ app/src/main/java/site/xiaozk/dailyfitness/
 └── utils/                       # Formatting and unit helpers
 ```
 
-Test sources mirror the main package under `src/test/java/...`. `src/debug` holds
-`@PreviewParameterProvider`s and a seeded debug database (`database/src/debug/assets/fitness.db`).
+Test sources of KMP modules live under `src/androidHostTest/kotlin/...`; Android instrumented
+Room tests live under `database/src/androidDeviceTest/kotlin/...`. The app's `src/debug` holds
+`@PreviewParameterProvider`s and the seeded debug database (`app/src/debug/assets/fitness.db`).
 
 ## Architecture & Conventions
 
@@ -135,15 +139,22 @@ State machines have focused unit tests (see `*StateMachineTest.kt`).
 
 - `@HiltAndroidApp` on `FitnessApplication`; `@AndroidEntryPoint` on `MainActivity`.
 - Interface bindings live in `@Module @InstallIn(SingletonComponent::class)` classes:
-  - `:database` `RepoProvider` binds `I*Repository` → Room-backed implementations.
-  - `:ai-coach` `AiCoachModule` binds config store, LLM session factory, plan executor, engine.
+  - `:app` `DatabaseBindingsModule` builds `AppDataBase`, exposes the DAOs and binds the
+    `:database` repository implementations; `DatabaseDebugModule` adds the debug asset seed.
+  - `:app` `DomainBindingsModule` temporarily provides the KMP domain objects
+    (`FitnessSettings`, AI Coach config store/provider, LLM session factory, plan executor, engine).
   - `:app` `di/` binds the app-provided implementations (HTTP client, DataStore, locale).
 - Use `@Binds` for interfaces, `@Provides` for constructed values; annotate singletons.
+- Do **not** add `javax.inject`/Hilt annotations to `:repository`, `:database`, `:settings`
+  or `:ai-coach`: their `commonMain` must compile for iOS. When DI moves to Koin these
+  providers become Koin `single`/`factory` bindings.
 
 ### Persistence
 
-- **Room** in `:database` (`AppDataBase`, version 2, auto-migration 1→2). Entities are `DB*`
-  and map to `:repository` models. Schemas are exported to `database/schemas/` — commit them.
+- **Room** in `:database` (`AppDataBase`, version 2, auto-migration 1→2). It is a KMP module:
+  the database is linked to the generated `AppDatabaseConstructor` (`@ConstructedBy`), and the
+  iOS target uses `androidx.sqlite:sqlite-bundled`. Entities are `DB*` and map to `:repository`
+  models. Schemas are exported to `database/schemas/` — commit them.
 - Add a schema/migration whenever entities change; never bump the version without one.
 - **DataStore** holds lightweight prefs: workout session state (`session/SessionStore.kt`) and
   the AI Coach config/API key (`ai-coach/config/DataStoreAiCoachConfigStore.kt`).
@@ -169,7 +180,7 @@ derived from repositories; only `active`/`startedAt` are persisted.
   resources. Do not hardcode display strings in the domain/engine.
 - Privacy invariant: **no network call unless the user actively triggers a recommendation.**
   Only training summaries (names/sets/weight/reps/duration) are sent; never notes or body data.
-- Real-LLM tests are opt-in: `./gradlew :ai-coach:testDebugUnitTest -Pdeepseek.apiKey=sk-...`
+- Real-LLM tests are opt-in: `./gradlew :ai-coach:testAndroidHostTest -Pdeepseek.apiKey=sk-...`
   (or `DEEPSEEK_API_KEY`). Default domain tests use fakes and run offline.
 
 ### UI conventions
@@ -194,25 +205,28 @@ derived from repositories; only `active`/`startedAt` are persisted.
 # Build every variant (release requires signing env vars, see CI below)
 ./gradlew assemble
 
-# Run all unit tests (aggregate task across modules)
+# Run all Android unit tests (aggregate task across modules)
 ./gradlew test
+
+# KMP modules use Android host tests
+./gradlew :database:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest
 
 # Single module tests
 ./gradlew :app:testDebugUnitTest
-./gradlew :ai-coach:testDebugUnitTest
 ./gradlew :session:testDebugUnitTest
 
 # AI Coach real-LLM tests (opt-in, network + API key required)
-./gradlew :ai-coach:testDebugUnitTest -Pdeepseek.apiKey=sk-...
+./gradlew :ai-coach:testAndroidHostTest -Pdeepseek.apiKey=sk-...
 ```
 
-- Always run `./gradlew test` (and `./gradlew assembleDebug` if build files/DI changed) before
-  finishing a task.
+- Always run `./gradlew test :database:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest`
+  (and `./gradlew assembleDebug` if build files/DI changed) before finishing a task.
 - **Pre-push / pre-MR gate:** before pushing a branch or opening a merge request, verify that
   the project **builds** and that the **unit tests of every module touched by the change pass**.
   At minimum run `./gradlew assembleDebug` plus the affected modules' tests, e.g.
   `./gradlew :app:testDebugUnitTest :ai-coach-ui:testDebugUnitTest`. When in doubt, run the full
-  `./gradlew test`. Do not push or open an MR with a failing build or failing tests.
+  `./gradlew test :database:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest`.
+  Do not push or open an MR with a failing build or failing tests.
 - Release signing is read from env vars: `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
   `KEY_ALIAS_PASSWORD`. Never commit `release.keystore` or `local.properties`.
 
