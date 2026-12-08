@@ -16,6 +16,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -159,6 +160,17 @@ fun AddTrainActionPage(
                 )
             }
         }
+
+        // The type decides which fields the workout form asks for, so an action without at
+        // least one type would be unrecordable: block saving and say why.
+        if (state.hasType.not() && state.name.isNotBlank()) {
+            Text(
+                text = stringResource(Res.string.hint_action_type_required),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
     }
     }
 }
@@ -207,7 +219,11 @@ data class AddTrainActionState(
     val isCounted: Boolean = false,
     val isWeighted: Boolean = false,
 ) {
-    val inputValid = name.isNotBlank() && part != null
+    /** At least one measurement type must be selected, otherwise the action is unrecordable. */
+    val hasType: Boolean
+        get() = isTimed || isCounted || isWeighted
+
+    val inputValid = name.isNotBlank() && part != null && hasType
     val name: String
         get() = action?.actionName ?: ""
 

@@ -9,6 +9,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.YearMonth
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import site.xiaozk.dailyfitness.aicoach.engine.CoachSuggestion
@@ -28,7 +29,9 @@ import site.xiaozk.dailyfitness.repository.model.TrainPart
 import site.xiaozk.dailyfitness.repository.model.TrainPartGroup
 import site.xiaozk.dailyfitness.repository.model.TrainPartStaticPage
 import site.xiaozk.dailyfitness.repository.model.User
+import site.xiaozk.dailyfitness.repository.model.unit.RecordedDuration
 import site.xiaozk.dailyfitness.repository.model.unit.RecordedWeight
+import site.xiaozk.dailyfitness.repository.model.unit.TimeUnit
 import site.xiaozk.dailyfitness.repository.model.unit.WeightUnit
 
 /**
@@ -117,6 +120,87 @@ class AddWorkoutStateMachineTest {
         assertEquals(60f, added.takenWeight?.weight)
     }
 
+    // ------------------------------------------- submission validation
+
+    @Test
+    fun `weighted and counted action needs both weight and reps`() {
+        val action = action(isWeighted = true, isCounted = true)
+
+        assertFalse(
+            "weight alone must not be enough for a counted action",
+            AddWorkoutUiState(selectedAction = action, weight = "60").valid,
+        )
+        assertFalse(
+            "reps alone must not be enough for a weighted action",
+            AddWorkoutUiState(selectedAction = action, count = "10").valid,
+        )
+        assertTrue(
+            AddWorkoutUiState(selectedAction = action, weight = "60", count = "10").valid,
+        )
+    }
+
+    @Test
+    fun `timed action needs a duration`() {
+        val action = action(isTimed = true)
+
+        assertFalse(AddWorkoutUiState(selectedAction = action).valid)
+        assertTrue(AddWorkoutUiState(selectedAction = action, duration = "45").valid)
+    }
+
+    @Test
+    fun `counted action ignores the fields it does not use`() {
+        val action = action(isCounted = true)
+
+        assertTrue(AddWorkoutUiState(selectedAction = action, count = "12").valid)
+    }
+
+    @Test
+    fun `zero and non numeric values are not concrete measurements`() {
+        val weighted = action(isWeighted = true)
+
+        assertFalse(AddWorkoutUiState(selectedAction = weighted, weight = "0").valid)
+        assertFalse(AddWorkoutUiState(selectedAction = weighted, weight = "-5").valid)
+        assertFalse(AddWorkoutUiState(selectedAction = weighted, weight = "abc").valid)
+        assertFalse(AddWorkoutUiState(selectedAction = action(isCounted = true), count = "0").valid)
+        assertFalse(AddWorkoutUiState(selectedAction = action(isTimed = true), duration = "0").valid)
+    }
+
+    @Test
+    fun `action without any type cannot be saved`() {
+        val untyped = action()
+
+        assertFalse(AddWorkoutUiState(selectedAction = untyped, note = "only a note").valid)
+    }
+
+    @Test
+    fun `a filled weighted form round-trips into the recorded action`() {
+        val state = AddWorkoutUiState(
+            selectedAction = action(isWeighted = true, isCounted = true),
+            weight = "62.5",
+            count = "8",
+            note = "good set",
+        )
+
+        assertTrue(state.valid)
+        val recorded = state.toDailyTrain()
+        assertEquals(62.5f, recorded.takenWeight?.weight)
+        assertEquals(WeightUnit.Kg, recorded.takenWeight?.weightUnit)
+        assertEquals(8, recorded.takenCount)
+        assertEquals("good set", recorded.note)
+    }
+
+    @Test
+    fun `timed form stores the duration with its unit`() {
+        val state = AddWorkoutUiState(
+            selectedAction = action(isTimed = true),
+            duration = "30",
+            timeUnit = TimeUnit.Sec,
+        )
+
+        assertTrue(state.valid)
+        assertEquals(RecordedDuration(30f, TimeUnit.Sec), state.toDailyTrain().takenDuration)
+    }
+
     // ---------------------------------------------------------------- fixtures
 
     private fun sampleParts(): List<TrainPartGroup> {
@@ -133,6 +217,22 @@ class AddWorkoutStateMachineTest {
         )
         return listOf(TrainPartGroup(part = chest, actions = listOf(bench)))
     }
+
+    private fun action(
+        isWeighted: Boolean = false,
+        isCounted: Boolean = false,
+        isTimed: Boolean = false,
+    ): TrainActionWithPart = TrainActionWithPart(
+        part = TrainPart(id = 1, partName = "胸部"),
+        action = TrainAction(
+            id = 11,
+            partId = 1,
+            actionName = "卧推",
+            isWeightedAction = isWeighted,
+            isCountedAction = isCounted,
+            isTimedAction = isTimed,
+        ),
+    )
 
     private fun lastWorkout(): DailyWorkoutAction {
         return DailyWorkoutAction(

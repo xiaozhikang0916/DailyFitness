@@ -68,9 +68,35 @@ data class AddWorkoutUiState(
     val countValid: Boolean
         get() = (count.isBlank() || count.toIntOrNull() != null)
 
+    /** True when the selected action carries at least one measurement type. */
+    val actionTyped: Boolean
+        get() = selectedAction?.let { it.isWeightedAction || it.isTimedAction || it.isCountedAction } == true
+
+    /** True when the weight input holds a concrete (non-blank, positive) value. */
+    val weightFilled: Boolean
+        get() = weight.toFloatOrNull()?.let { it > 0f } == true
+
+    /** True when the duration input holds a concrete (non-blank, positive) value. */
+    val durationFilled: Boolean
+        get() = duration.toFloatOrNull()?.let { it > 0f } == true
+
+    /** True when the count input holds a concrete (non-blank, positive) value. */
+    val countFilled: Boolean
+        get() = count.toIntOrNull()?.let { it > 0 } == true
+
+    /**
+     * The form can be submitted only when every measurement the action type implies holds a
+     * concrete value: a weighted action needs a weight, a timed action a duration, a counted
+     * action the reps. An action without any type offers only the note field and therefore
+     * cannot be recorded - it has to be typed in the action library first.
+     */
     val valid: Boolean
         get() {
-            return timeValid && weightValid && countValid && selectedAction != null
+            val action = selectedAction ?: return false
+            return actionTyped &&
+                (!action.isWeightedAction || weightFilled) &&
+                (!action.isTimedAction || durationFilled) &&
+                (!action.isCountedAction || countFilled)
         }
 }
 

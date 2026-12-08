@@ -80,4 +80,5 @@
     <string name="label_waist_size">腰围</string>
     <string name="label_hip_size">臀围</string>
     <string name="label_body_fat">体脂率</string>
+    <string name="hint_action_type_required">请至少选择一种动作类型，训练录入表单会按类型要求填写数值</string>
 </resources>

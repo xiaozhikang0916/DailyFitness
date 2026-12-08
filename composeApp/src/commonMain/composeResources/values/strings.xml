@@ -79,4 +79,5 @@
     <string name="label_waist_size">Waist size</string>
     <string name="label_hip_size">Hip size</string>
     <string name="label_body_fat">Body fat</string>
+    <string name="hint_action_type_required">Select at least one type so the workout form knows what to record</string>
 </resources>
