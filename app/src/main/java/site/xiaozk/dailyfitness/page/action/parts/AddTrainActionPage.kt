@@ -2,7 +2,7 @@
 
 package site.xiaozk.dailyfitness.page.action.parts
 
-import android.util.Log
+import site.xiaozk.dailyfitness.logging.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

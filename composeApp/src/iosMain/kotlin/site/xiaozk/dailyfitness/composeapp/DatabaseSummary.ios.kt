@@ -8,6 +8,7 @@ import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
 import site.xiaozk.dailyfitness.database.createAppDatabase
 import site.xiaozk.dailyfitness.database.model.DBUser
+import site.xiaozk.dailyfitness.logging.Log
 
 @OptIn(ExperimentalForeignApi::class)
 actual suspend fun loadDatabaseSummary(): String = withContext(Dispatchers.Default) {
@@ -24,6 +25,7 @@ actual suspend fun loadDatabaseSummary(): String = withContext(Dispatchers.Defau
         }
         val users = database.userDao().getAllUsers()
         "Room iOS OK: ${users.size} user(s), first=${users.firstOrNull()?.name ?: "-"}"
+            .also { Log.i("DatabaseSummary", it) }
     } finally {
         database.close()
     }

@@ -1,6 +1,6 @@
 package site.xiaozk.dailyfitness.page.training.add
 
-import android.util.Log
+import site.xiaozk.dailyfitness.logging.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text

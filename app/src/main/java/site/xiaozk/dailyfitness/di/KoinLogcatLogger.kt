@@ -1,6 +1,6 @@
 package site.xiaozk.dailyfitness.di
 
-import android.util.Log
+import site.xiaozk.dailyfitness.logging.Log
 import org.koin.core.logger.KOIN_TAG
 import org.koin.core.logger.Level
 import org.koin.core.logger.Logger

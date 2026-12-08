@@ -25,6 +25,7 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.coroutine.core)
             implementation(project(":database"))
+            implementation(project(":logging"))
             implementation(project(":repository"))
         }
     }

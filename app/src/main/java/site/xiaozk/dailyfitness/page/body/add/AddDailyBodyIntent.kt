@@ -1,6 +1,6 @@
 package site.xiaozk.dailyfitness.page.body.add
 
-import android.util.Log
+import site.xiaozk.dailyfitness.logging.Log
 import site.xiaozk.dailyfitness.base.ActionStatus
 import site.xiaozk.dailyfitness.base.IIntent
 import site.xiaozk.dailyfitness.base.IntentResult

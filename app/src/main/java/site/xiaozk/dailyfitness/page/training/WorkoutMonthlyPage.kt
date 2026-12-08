@@ -1,6 +1,6 @@
 package site.xiaozk.dailyfitness.page.training
 
-import android.util.Log
+import site.xiaozk.dailyfitness.logging.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

@@ -86,6 +86,7 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
     implementation(project(":repository"))
+    implementation(project(":logging"))
     implementation(project(":ai-coach"))
     implementation(project(":ai-coach-ui"))
     // A2UI surface models are part of the :ai-coach-ui public API consumed by the host page.

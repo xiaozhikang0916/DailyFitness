@@ -2,7 +2,7 @@
 
 package site.xiaozk.dailyfitness.page.action.parts
 
-import android.util.Log
+import site.xiaozk.dailyfitness.logging.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog

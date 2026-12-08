@@ -1,6 +1,6 @@
 package site.xiaozk.dailyfitness.page.action.parts
 
-import android.util.Log
+import site.xiaozk.dailyfitness.logging.Log
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import site.xiaozk.dailyfitness.base.ActionStatus

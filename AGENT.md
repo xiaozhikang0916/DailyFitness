@@ -40,6 +40,7 @@ Gradle modules are declared in `settings.gradle`:
 :ai-coach       Kotlin Multiplatform module (Android + iOS): AI Coach domain layer
 :ai-coach-ui    AI Coach Compose UI + FlowRedux state machine
 :composeApp     KMP/Compose Multiplatform app shell (currently iOS targets only)
+:logging        KMP logging facade: Android Log / iOS NSLog
 iosApp          Xcode app target: SwiftUI + ComposeUIViewController (not a Gradle module)
 ```
 
@@ -222,6 +223,13 @@ derived from repositories; only `active`/`startedAt` are persisted.
 - The Xcode build phase runs
   `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode`; do not commit
   `iosApp/build/` or `composeApp/build/` (already covered by `build/` in `.gitignore`).
+
+### Logging
+
+- Use `site.xiaozk.dailyfitness.logging.Log` (`d`/`i`/`w`/`e`).
+- Never import `android.util.Log` outside `:logging/androidMain`; it breaks iOS compilation.
+- The iOS actual logs through `NSLog`; keep the facade in `commonMain` free of platform APIs.
+- Add `implementation(project(":logging"))` to any module that needs to log.
 
 ### UI conventions
 

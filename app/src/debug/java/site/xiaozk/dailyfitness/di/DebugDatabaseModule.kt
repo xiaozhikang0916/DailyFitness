@@ -1,7 +1,7 @@
 package site.xiaozk.dailyfitness.di
 
 import android.content.Context
-import android.util.Log
+import site.xiaozk.dailyfitness.logging.Log
 import androidx.core.content.ContextCompat
 import androidx.room.RoomDatabase
 import org.koin.core.module.Module
