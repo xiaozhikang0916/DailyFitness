@@ -30,7 +30,7 @@ Gradle modules are declared in `settings.gradle`:
 
 ```
 :app            Android application entry point (UI pages, navigation host, DI wiring)
-:session        Workout session feature (foreground service + ongoing notification)
+:session        Kotlin Multiplatform module: session logic + Android service/notification
 :database       Kotlin Multiplatform module (Android + iOS): Room database, DAOs, repository implementations
 :repository     Kotlin Multiplatform module (Android + iOS): interfaces + domain models shared across modules
 :calendar       Reusable Compose calendar widgets
@@ -149,8 +149,9 @@ State machines have focused unit tests (see `*StateMachineTest.kt`).
   `debugDatabaseModule` through `DebugFitnessApplication` (selected by
   `app/src/debug/AndroidManifest.xml`, so release never references debug code).
 - **Module-owned definitions**: each module declares its own graph next to the code it wires
-  (`session/di/SessionModule.kt`, `settings-ui/di/SettingsUiKoinModule.kt`,
-  `ai-coach-ui/di/AiCoachUiModule.kt`). `:app` owns the host graphs:
+  (`session/di/SessionModule.kt` + `SessionAndroidModule.kt`,
+  `settings-ui/di/SettingsUiKoinModule.kt`, `ai-coach-ui/di/AiCoachUiModule.kt`).
+  `:app` owns the host graphs:
   - `PlatformModule` — every `Context`-dependent capability (app Context, AI Coach `DataStore`
     behind `named(AI_COACH_DATA_STORE)`, Koog HTTP client, coach locale, `NavIntentBus`,
     export-directory provider, session nav provider).
@@ -186,17 +187,21 @@ State machines have focused unit tests (see `*StateMachineTest.kt`).
   iOS target uses `androidx.sqlite:sqlite-bundled`. Entities are `DB*` and map to `:repository`
   models. Schemas are exported to `database/schemas/` — commit them.
 - Add a schema/migration whenever entities change; never bump the version without one.
-- **DataStore** holds lightweight prefs: workout session state (`session/SessionStore.kt`) and
-  the AI Coach config/API key (`ai-coach/config/DataStoreAiCoachConfigStore.kt`).
+- **DataStore** holds lightweight prefs: workout session state
+  (`session/commonMain/.../SessionStore.kt`; Android Context delegate / iOS Application Support
+  path are platform-provided) and the AI Coach config/API key
+  (`ai-coach/config/DataStoreAiCoachConfigStore.kt`).
 - The AI Coach API key is deliberately excluded from cloud backup and device transfer
   (`app/src/main/res/xml/data_extraction_rules.xml` + `backup_rules.xml`). Preserve this.
 
 ### Workout session
 
-`:session` owns `WorkoutSessionController` (facade), `WorkoutSessionStateMachine`,
-`WorkoutSessionService` (foreground service, `specialUse` type) and the ongoing notification.
-`:app` only starts/finishes the session and provides notification navigation. Set counts are
-derived from repositories; only `active`/`startedAt` are persisted.
+`:session` is a KMP module: `commonMain` owns `WorkoutSessionController`,
+`WorkoutSessionStateMachine`, `SessionStore` and the DataStore-backed implementation;
+`androidMain` owns `WorkoutSessionService` (foreground service, `specialUse` type), the ongoing
+notification and the PendingIntent navigation capability; `iosMain` provides the Application
+Support DataStore path. `:app` only starts/finishes the session and provides notification
+navigation. Set counts are derived from repositories; only `active`/`startedAt` are persisted.
 
 ### AI Coach
 
@@ -265,17 +270,20 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 ./gradlew test
 
 # KMP modules use Android host tests
-./gradlew :database:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest
+./gradlew :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest
+
+# iOS DataStore runtime smoke test (macOS only)
+./gradlew :session:iosSimulatorArm64Test
 
 # Single module tests
 ./gradlew :app:testDebugUnitTest
-./gradlew :session:testDebugUnitTest
+./gradlew :session:testAndroidHostTest
 
 # AI Coach real-LLM tests (opt-in, network + API key required)
 ./gradlew :ai-coach:testAndroidHostTest -Pdeepseek.apiKey=sk-...
 ```
 
-- Always run `./gradlew test :database:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest`
+- Always run `./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest`
   (and `./gradlew assembleDebug` if build files/DI changed) before finishing a task.
 - **Pre-push / pre-MR gate:** before pushing a branch or opening a merge request, verify that
   the project **builds** and that the **unit tests of every module touched by the change pass**.

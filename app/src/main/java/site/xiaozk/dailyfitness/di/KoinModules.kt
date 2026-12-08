@@ -3,6 +3,7 @@ package site.xiaozk.dailyfitness.di
 import android.app.Application
 import org.koin.core.module.Module
 import site.xiaozk.dailyfitness.aicoach.ui.di.aiCoachUiModule
+import site.xiaozk.dailyfitness.session.di.sessionAndroidModule
 import site.xiaozk.dailyfitness.session.di.sessionModule
 import site.xiaozk.dailyfitness.settings.ui.di.settingsUiModule
 
@@ -24,6 +25,7 @@ fun appModules(application: Application): List<Module> = listOf(
     domainModule,
     appViewModelModule,
     sessionModule,
+    sessionAndroidModule,
     settingsUiModule,
     aiCoachUiModule,
 )

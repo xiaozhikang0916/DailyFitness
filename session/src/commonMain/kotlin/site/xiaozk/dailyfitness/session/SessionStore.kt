@@ -1,10 +1,10 @@
 package site.xiaozk.dailyfitness.session
 
-import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
@@ -24,10 +24,13 @@ interface SessionStore {
     suspend fun setActive(meta: SessionMeta)
 }
 
-private val Context.sessionDataStore by preferencesDataStore(name = "workout_session")
-
+/**
+ * Common DataStore-backed implementation. Platform source sets provide the
+ * [DataStore] instance (Android uses its Context delegate, iOS builds a path in
+ * the application container).
+ */
 class DataStoreSessionStore(
-    private val context: Context,
+    private val dataStore: DataStore<Preferences>,
 ) : SessionStore {
 
     private object Keys {
@@ -35,7 +38,7 @@ class DataStoreSessionStore(
         val STARTED_AT = longPreferencesKey("started_at")
     }
 
-    override fun observe(): Flow<SessionMeta> = context.sessionDataStore.data.map { prefs ->
+    override fun observe(): Flow<SessionMeta> = dataStore.data.map { prefs ->
         SessionMeta(
             active = prefs[Keys.ACTIVE] ?: false,
             startedAt = prefs[Keys.STARTED_AT]?.let(Instant::fromEpochMilliseconds),
@@ -43,7 +46,7 @@ class DataStoreSessionStore(
     }
 
     override suspend fun setActive(meta: SessionMeta) {
-        context.sessionDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs[Keys.ACTIVE] = meta.active
             if (meta.startedAt != null) {
                 prefs[Keys.STARTED_AT] = meta.startedAt.toEpochMilliseconds()

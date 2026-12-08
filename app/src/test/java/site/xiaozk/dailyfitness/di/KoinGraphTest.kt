@@ -25,6 +25,7 @@ import site.xiaozk.dailyfitness.session.SessionStore
 import site.xiaozk.dailyfitness.session.WorkoutSessionController
 import site.xiaozk.dailyfitness.session.WorkoutSessionNavProvider
 import site.xiaozk.dailyfitness.session.WorkoutSessionNotification
+import site.xiaozk.dailyfitness.session.di.sessionAndroidModule
 import site.xiaozk.dailyfitness.session.di.sessionModule
 import site.xiaozk.dailyfitness.settings.ui.di.settingsUiModule
 
@@ -56,6 +57,7 @@ class KoinGraphTest {
             domainModule,
             appViewModelModule,
             sessionModule,
+            sessionAndroidModule,
             settingsUiModule,
             aiCoachUiModule,
         )

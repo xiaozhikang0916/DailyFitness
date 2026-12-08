@@ -9,6 +9,7 @@ coroutine = "1.11.0"
 serialization = "1.13.0"
 datetime = "0.8.0"
 kotlinx-io = "0.9.3"
+okio = "3.17.0"
 
 junit = "4.13.2"
 androidx-test-core = "1.7.0"
@@ -90,6 +91,7 @@ serializationx-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-js
 serializationx-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization"}
 datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 
 vico-compose = { module = "com.patrykandpatrick.vico:compose", version.ref = "vico"}
 vico-compose-m3 = { module = "com.patrykandpatrick.vico:compose-m3", version.ref = "vico"}
