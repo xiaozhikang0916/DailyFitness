@@ -7,12 +7,14 @@ import org.koin.core.annotation.KoinInternalApi
 import org.koin.dsl.koinApplication
 import site.xiaozk.dailyfitness.aicoach.a2ui.A2uiCapabilityProvider
 import site.xiaozk.dailyfitness.aicoach.config.AiCoachConfigProvider
+import site.xiaozk.dailyfitness.aicoach.config.aiCoachConfigModule
 import site.xiaozk.dailyfitness.aicoach.engine.CoachLocaleProvider
 import site.xiaozk.dailyfitness.aicoach.engine.IAiCoach
 import site.xiaozk.dailyfitness.aicoach.llm.PlanExecutor
 import site.xiaozk.dailyfitness.aicoach.ui.AiCoachViewModel
 import site.xiaozk.dailyfitness.aicoach.ui.di.aiCoachUiModule
 import site.xiaozk.dailyfitness.database.AppDataBase
+import site.xiaozk.dailyfitness.database.di.databaseRepositoriesModule
 import site.xiaozk.dailyfitness.export.AndroidExportDirectoryProvider
 import site.xiaozk.dailyfitness.page.training.HomeWorkoutPageViewModel
 import site.xiaozk.dailyfitness.repository.IAiCoachConfigStore
@@ -27,6 +29,7 @@ import site.xiaozk.dailyfitness.session.WorkoutSessionNavProvider
 import site.xiaozk.dailyfitness.session.WorkoutSessionNotification
 import site.xiaozk.dailyfitness.session.di.sessionAndroidModule
 import site.xiaozk.dailyfitness.session.di.sessionModule
+import site.xiaozk.dailyfitness.settings.di.settingsModule
 import site.xiaozk.dailyfitness.settings.ui.di.settingsUiModule
 
 /**
@@ -54,6 +57,9 @@ class KoinGraphTest {
             // Structure-only: no definition is instantiated by this test.
             platformModuleOf { error("Context must not be used while loading the graph") },
             databaseModule,
+            databaseRepositoriesModule,
+            settingsModule,
+            aiCoachConfigModule,
             domainModule,
             appViewModelModule,
             sessionModule,

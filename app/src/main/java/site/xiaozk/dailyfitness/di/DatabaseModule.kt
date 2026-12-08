@@ -7,14 +7,6 @@ import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import site.xiaozk.dailyfitness.database.AppDataBase
-import site.xiaozk.dailyfitness.database.repo.DailyWorkoutRepository
-import site.xiaozk.dailyfitness.database.repo.PersonDailyRepository
-import site.xiaozk.dailyfitness.database.repo.TrainActionRepository
-import site.xiaozk.dailyfitness.database.repo.UserRepository
-import site.xiaozk.dailyfitness.repository.IDailyWorkoutRepository
-import site.xiaozk.dailyfitness.repository.IPersonDailyRepository
-import site.xiaozk.dailyfitness.repository.ITrainActionRepository
-import site.xiaozk.dailyfitness.repository.IUserRepository
 
 /**
  * Qualifier of the debug-only [RoomDatabase.Builder] decorator (asset seed + query log).
@@ -23,11 +15,12 @@ import site.xiaozk.dailyfitness.repository.IUserRepository
 const val DEBUG_DATABASE_BUILDER = "debugDatabaseBuilder"
 
 /**
- * Database graph of the KMP `:database` module.
+ * Android *construction* of the KMP `:database` module's database.
  *
- * `:database` carries no DI annotations (its `commonMain` must compile for iOS), so the
- * Android host owns the wiring: build the database, expose the DAOs and bind the
- * repository implementations. This replaces the temporary Hilt `DatabaseBindingsModule`.
+ * The DAO accessors and the repository bindings live in `:database` itself
+ * (`databaseRepositoriesModule`) because they are platform-free; only the builder needs
+ * a `Context`. The iOS graph contributes the same shape with
+ * `Room.databaseBuilder<AppDataBase>(name = ...)`.
  *
  * The debug seed used to be an `@BindsOptionalOf`-style optional binding; Koin has no
  * optional bindings, so [AppDataBase] looks up the debug decorator by qualifier and
@@ -44,14 +37,4 @@ val databaseModule: Module = module {
         val debug = getOrNull<RoomDatabase.Builder<AppDataBase>>(named(DEBUG_DATABASE_BUILDER))
         (debug ?: base).build()
     }
-
-    factory { get<AppDataBase>().dailyDao() }
-    factory { get<AppDataBase>().trainDao() }
-    factory { get<AppDataBase>().userDao() }
-    factory { get<AppDataBase>().bodyDao() }
-
-    factory<IPersonDailyRepository> { PersonDailyRepository(get()) }
-    factory<ITrainActionRepository> { TrainActionRepository(get()) }
-    factory<IDailyWorkoutRepository> { DailyWorkoutRepository(get(), get()) }
-    single<IUserRepository> { UserRepository(get()) }
 }

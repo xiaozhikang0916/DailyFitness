@@ -42,6 +42,9 @@ kotlin {
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.datetime)
+            // Repository bindings are declared in commonMain (databaseRepositoriesModule);
+            // only the AppDataBase construction differs per platform.
+            implementation(libs.koin.core)
             implementation(project(":repository"))
         }
 

@@ -99,11 +99,13 @@ composeApp/src/commonMain/kotlin/site/xiaozk/dailyfitness/
 └── utils/                       # Formatting and unit helpers (date format expect/actual)
 
 composeApp/src/androidMain/     # Android-only AppHost bits (session launcher, dynamic color)
-composeApp/src/iosMain/         # iOS-only AppHost bits (session launcher, dynamic color)
+composeApp/src/iosMain/         # iOS entry + graph: MainViewController, iosModules,
+                                # iosPlatformModule/iosDatabaseModule, export provider
 ```
 
-Test sources of KMP modules live under `src/androidHostTest/kotlin/...`; Android instrumented
-Room tests live under `database/src/androidDeviceTest/kotlin/...`. The app's `src/debug` holds
+Test sources of KMP modules live under `src/androidHostTest/kotlin/...`; iOS runtime tests
+under `src/iosTest/kotlin/...`; Android instrumented Room tests under
+`database/src/androidDeviceTest/kotlin/...`. The app's `src/debug` holds
 `@PreviewParameterProvider`s and the seeded debug database (`app/src/debug/assets/fitness.db`).
 
 ## Architecture & Conventions
@@ -160,18 +162,28 @@ State machines have focused unit tests (see `*StateMachineTest.kt`).
   `debugDatabaseModule` through `DebugFitnessApplication` (selected by
   `app/src/debug/AndroidManifest.xml`, so release never references debug code).
 - **Module-owned definitions**: each module declares its own graph next to the code it wires
-  (`session/di/SessionModule.kt` + `SessionAndroidModule.kt`,
-  `settings-ui/di/SettingsUiKoinModule.kt`, `ai-coach-ui/di/AiCoachUiModule.kt`).
-  `:app` owns the host graphs:
+  (`database/di/DatabaseRepositoriesModule.kt`, `settings/di/SettingsModule.kt`,
+  `ai-coach/config/AiCoachConfigModule.kt`, `session/di/SessionModule.kt` +
+  `SessionAndroidModule.kt` / `SessionIosModule.kt`,
+  `settings-ui/di/SettingsUiKoinModule.kt`, `ai-coach-ui/di/AiCoachUiModule.kt`,
+  `composeApp/di/ViewModelModule.kt`).
+  `:app` owns the Android host graphs:
   - `PlatformModule` — every `Context`-dependent capability (app Context, AI Coach `DataStore`
     behind `named(AI_COACH_DATA_STORE)`, Koog HTTP client, coach locale, `NavIntentBus`,
     export-directory provider, session nav provider).
-  - `DatabaseModule` — builds `AppDataBase`, exposes the DAOs and binds the `:database`
-    repository implementations; the debug seed is picked up via
-    `getOrNull(named(DEBUG_DATABASE_BUILDER))`.
-  - `DomainModule` — the KMP domain objects (`FitnessSettings`, AI Coach config store/provider,
-    LLM session factory, plan executor, engine).
-  - `ViewModelModule` — app ViewModels + reducers.
+  - `DatabaseModule` — only the Android `RoomDatabase.Builder` / `AppDataBase` construction;
+    the DAO and repository bindings are the shared `databaseRepositoriesModule`. The debug seed
+    is picked up via `getOrNull(named(DEBUG_DATABASE_BUILDER))`.
+  - `DomainModule` — the Android-only domain objects (LLM session factory, plan executor,
+    engine). Engine needs `A2uiCapabilityProvider`, so it cannot be shared with iOS.
+- **iOS graph**: `composeApp/iosMain/di/IosKoinModules.kt` (`iosModules()`) mirrors
+  `appModules()` and is started from `MainViewController()`. Differences: `iosPlatformModule`
+  (Application Support DataStore, `NavIntentBus`, `IosExportDirectoryProvider`) +
+  `iosDatabaseModule` instead of the Android platform modules, `sessionIosModule` instead of
+  `sessionAndroidModule`, and **no** `domainModule` / `aiCoachUiModule` (no AI Coach on iOS).
+  Add new module graphs to both lists.
+- `:app` also exposes `platformModuleOf { }` as a test seam and `IosKoinGraphTest` starts the
+  real iOS graph on the simulator, instantiating DB/repos/session/export/VM.
 - Choose `single` for stateful/capability objects, `factory` for stateless ones
   (`AddWorkoutStateMachine`, reducers, `WorkoutSessionNotification`), and `viewModel { }` for
   ViewModels (cached by the `ViewModelStore`, exactly like Hilt did).
@@ -204,6 +216,12 @@ State machines have focused unit tests (see `*StateMachineTest.kt`).
   (`ai-coach/config/DataStoreAiCoachConfigStore.kt`).
 - The AI Coach API key is deliberately excluded from cloud backup and device transfer
   (`app/src/main/res/xml/data_extraction_rules.xml` + `backup_rules.xml`). Preserve this.
+- **One instance per file**: on Android the `preferencesDataStore` delegate already gives a
+  process-wide store; on iOS `createSessionDataStore` / `createAiCoachConfigDataStore` are
+  exposed through `defaultSessionDataStore()` / `defaultAiCoachConfigDataStore()` lazy
+  singletons, and `IosDatabaseModule` keeps a lazy `AppDataBase`. DataStore throws
+  `IllegalStateException` when two live stores share a file (it happens as soon as the Koin
+  graph is started twice, e.g. in tests) - never create them per `module { }` call.
 
 ### Workout session
 
@@ -233,9 +251,16 @@ navigation. Set counts are derived from repositories; only `active`/`startedAt` 
 
 - `:composeApp` hosts the shared Compose UI for Android and iOS and exposes
   `MainViewController()` for Swift. The Android app consumes its Android target.
-- `iosApp` is a minimal SwiftUI wrapper around `ComposeUIViewController`; it still uses the
-  minimal `App()` probe and will switch to the shared `AppHost` when the iOS Koin/platform graph
-  is wired.
+- `MainViewController()` starts the iOS Koin graph (`iosModules()`) once, then mounts the same
+  `AppHost` as Android with `showAiCoach = false`.
+- `iosApp` is a minimal SwiftUI wrapper around `ComposeUIViewController`.
+- `IosExportDirectoryProvider` writes the JSON export to `Documents/exports/` (no folder
+  picker on iOS). A share sheet can be added later without touching `:settings-ui`.
+- iOS UI flows are covered by `composeApp/src/iosTest/.../ui/AppFlowSmokeTest.kt`: a Compose
+  UI test that mounts the real `AppHost` (real Koin graph + Room + resources) and walks
+  home / month report / body / train parts / settings / data export. Strings are resolved via
+  the resource catalogs, so the tests are language independent. Add a case there when a new
+  iOS-reachable screen is introduced.
 - `iosApp/iosApp/Info.plist` must keep
   `CADisableMinimumFrameDurationOnPhone = true`; Compose Multiplatform fails at startup otherwise.
 - The Xcode build phase runs
@@ -298,8 +323,15 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 # KMP modules use Android host tests
 ./gradlew :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :composeApp:testAndroidHostTest :ai-coach:testAndroidHostTest
 
-# iOS DataStore runtime smoke test (macOS only)
-./gradlew :session:iosSimulatorArm64Test
+# iOS runtime smoke tests (macOS only)
+./gradlew :database:iosSimulatorArm64Test        # Room KMP on iOS
+./gradlew :session:iosSimulatorArm64Test         # session DataStore on iOS
+./gradlew :composeApp:iosSimulatorArm64Test      # iOS Koin graph + AppHost UI flows
+
+# The composeApp test task runs two suites on the simulator:
+#  - IosKoinGraphTest: resolves DB/repos/session/export/VM from the real graph
+#  - AppFlowSmokeTest: Compose UI test driving AppHost (home/month/body/train/settings/export)
+# CI has no Simulator.app, so these UI tests are the way to cover iOS flows.
 
 # Single module tests
 ./gradlew :app:testDebugUnitTest

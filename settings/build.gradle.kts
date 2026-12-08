@@ -32,6 +32,7 @@ kotlin {
             implementation(libs.serializationx.json)
             implementation(libs.datetime)
             implementation(libs.kotlinx.io.core)
+            implementation(libs.koin.core)
             implementation(project(":repository"))
         }
 

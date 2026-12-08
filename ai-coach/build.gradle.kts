@@ -38,9 +38,14 @@ kotlin {
             implementation(libs.serializationx.json)
             implementation(libs.datetime)
             implementation(libs.androidx.datastore.preferences.core)
+            implementation(libs.koin.core)
             implementation(libs.koog.agents)
             implementation(libs.koog.prompt.executor.llms.all)
             implementation(project(":repository"))
+        }
+
+        iosMain.dependencies {
+            implementation(libs.okio)
         }
 
         getByName("androidHostTest") {

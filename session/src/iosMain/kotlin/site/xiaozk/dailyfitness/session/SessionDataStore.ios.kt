@@ -14,7 +14,7 @@ import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
 
 @OptIn(ExperimentalForeignApi::class)
-internal fun createSessionDataStore(
+fun createSessionDataStore(
     directory: String = defaultSessionDirectory(),
 ): DataStore<Preferences> {
     NSFileManager.defaultManager.createDirectoryAtPath(
@@ -39,3 +39,13 @@ private fun defaultSessionDirectory(): String {
     ).first() as String
     return "$applicationSupport/site.xiaozk.dailyfitness"
 }
+
+/**
+ * Process-wide session store, mirroring Android's `preferencesDataStore` delegate.
+ *
+ * DataStore forbids two live instances for the same file, so the iOS module must hand out a
+ * single instance no matter how often the Koin graph is created (tests restart it per case).
+ */
+private val defaultSessionStore: DataStore<Preferences> by lazy { createSessionDataStore() }
+
+internal fun defaultSessionDataStore(): DataStore<Preferences> = defaultSessionStore

@@ -1,46 +1,26 @@
 package site.xiaozk.dailyfitness.di
 
 import org.koin.core.module.Module
-import org.koin.core.qualifier.named
 import org.koin.dsl.module
-import site.xiaozk.dailyfitness.aicoach.config.AiCoachConfigProvider
-import site.xiaozk.dailyfitness.aicoach.config.DataStoreAiCoachConfigStore
 import site.xiaozk.dailyfitness.aicoach.engine.AiCoachEngine
 import site.xiaozk.dailyfitness.aicoach.engine.IAiCoach
 import site.xiaozk.dailyfitness.aicoach.llm.KoogPlanExecutor
 import site.xiaozk.dailyfitness.aicoach.llm.LlmSessionFactory
 import site.xiaozk.dailyfitness.aicoach.llm.PlanExecutor
 import site.xiaozk.dailyfitness.aicoach.llm.RealLlmSessionFactory
-import site.xiaozk.dailyfitness.repository.IAiCoachConfigStore
-import site.xiaozk.dailyfitness.repository.ISettingRepository
-import site.xiaozk.dailyfitness.settings.FitnessSettings
 
 /**
- * Domain graph of the KMP `:repository` / `:settings` / `:ai-coach` modules.
+ * Android-only remainder of the KMP domain graph.
  *
- * Those modules are compiled for iOS too, so their `commonMain` carries no
- * `javax.inject` / Hilt annotations; the Android host constructs the objects here.
- * This replaces the temporary Hilt `DomainBindingsModule`.
+ * The platform-free parts moved to their owning modules when the iOS graph was added:
+ * `ISettingRepository` -> `:settings` (`settingsModule`), the AI Coach config store and
+ * provider -> `:ai-coach` (`aiCoachConfigModule`). What stays here needs an Android host:
+ * the Koog HTTP transport (wired in [platformModule]) and [AiCoachEngine], which depends
+ * on `A2uiCapabilityProvider` from the Android-only `:ai-coach-ui`.
  *
- * Note that `IAiCoach` needs `A2uiCapabilityProvider`, which is contributed by
- * `:ai-coach-ui` (`aiCoachUiModule`). iOS ships without the AI Coach, so the future iOS
- * graph must register the domain module without that UI module and provide a stub.
+ * iOS ships without the AI Coach, so it loads `aiCoachConfigModule` and skips this module.
  */
 val domainModule: Module = module {
-    single<ISettingRepository> {
-        FitnessSettings(
-            userRepo = get(),
-            dailyWorkoutRepo = get(),
-            personDataRepo = get(),
-            trainRepo = get(),
-        )
-    }
-
-    single<IAiCoachConfigStore> {
-        DataStoreAiCoachConfigStore(get(named(AI_COACH_DATA_STORE)))
-    }
-    single { AiCoachConfigProvider(get()) }
-
     single<LlmSessionFactory> { RealLlmSessionFactory(get()) }
     single<PlanExecutor> {
         KoogPlanExecutor(

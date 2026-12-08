@@ -12,6 +12,7 @@ import io.ktor.client.engine.okhttp.OkHttp
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import site.xiaozk.dailyfitness.aicoach.config.AI_COACH_DATA_STORE
 import site.xiaozk.dailyfitness.aicoach.engine.CoachLocaleProvider
 import site.xiaozk.dailyfitness.export.AndroidExportDirectoryProvider
 import site.xiaozk.dailyfitness.nav.AppSessionNavProvider
@@ -20,14 +21,10 @@ import site.xiaozk.dailyfitness.settings.ui.ExportDirectoryProvider
 import site.xiaozk.dailyfitness.session.WorkoutSessionNavProvider
 
 /**
- * Qualifier of the AI Coach config [DataStore].
- *
- * Hilt only had a single `DataStore<Preferences>` binding, so no qualifier was needed.
- * Koin needs one now: the session module owns a second preferences store (DataStore per
- * feature), and a bare `DataStore<Preferences>` binding would make the two ambiguous.
+ * The qualifier now lives in `:ai-coach` (`AI_COACH_DATA_STORE`) because the iOS graph
+ * contributes the same store from Application Support. Kept as a local alias so the
+ * existing Android comments keep referring to the Android acquisition.
  */
-const val AI_COACH_DATA_STORE = "aiCoachConfig"
-
 private val Context.aiCoachConfigDataStore by preferencesDataStore(name = "ai_coach_config")
 
 /**
