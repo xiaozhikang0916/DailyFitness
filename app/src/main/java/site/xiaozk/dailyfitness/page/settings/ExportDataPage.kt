@@ -3,12 +3,13 @@ package site.xiaozk.dailyfitness.page.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import site.xiaozk.dailyfitness.nav.LocalNavBackStack
 import site.xiaozk.dailyfitness.settings.ui.ExportDataContent
 import site.xiaozk.dailyfitness.settings.ui.ExportDataViewModel
-import site.xiaozk.dailyfitness.settings.ui.R as SettingsUiR
+import site.xiaozk.dailyfitness.settings.ui.resources.Res as SettingsUiRes
+import site.xiaozk.dailyfitness.settings.ui.resources.export_title
 import site.xiaozk.dailyfitness.widget.SubPageScaffold
 
 /**
@@ -26,7 +27,7 @@ fun ExportDataPage() {
     val state by viewModel.state.collectAsState()
     val navBackStack = LocalNavBackStack.current
     SubPageScaffold(
-        title = stringResource(SettingsUiR.string.export_title),
+        title = stringResource(SettingsUiRes.string.export_title),
         onBack = { navBackStack.removeLastOrNull() },
     ) { scaffold ->
         ExportDataContent(

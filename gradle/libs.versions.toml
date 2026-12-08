@@ -24,6 +24,7 @@ androidx-lifecycle-viewmodel-compose = "2.11.1"
 androidx-activity = "1.13.0"
 compose-bom = "2026.12.00"
 compose-multiplatform = "1.13.0"
+compose-icons = "1.7.3"
 room = "2.8.5"
 sqlite = "2.7.1"
 navigation3 = "1.2.2"
@@ -86,6 +87,8 @@ compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.re
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
+compose-material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version.ref = "compose-icons" }
 
 serializationx-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization"}
 serializationx-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization"}

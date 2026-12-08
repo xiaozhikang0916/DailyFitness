@@ -75,6 +75,7 @@ dependencies {
     implementation(libs.datetime)
     implementation(libs.serializationx.json)
     implementation(libs.kotlinx.io.core)
+    implementation(libs.compose.components.resources)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.composeMaterialIconsCore)
     implementation(libs.bundles.androidx.compose)

@@ -3,10 +3,11 @@ package site.xiaozk.dailyfitness.page.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import site.xiaozk.dailyfitness.nav.LocalNavBackStack
-import site.xiaozk.dailyfitness.settings.ui.R as SettingsR
+import site.xiaozk.dailyfitness.settings.ui.resources.Res as SettingsUiRes
+import site.xiaozk.dailyfitness.settings.ui.resources.ai_settings_title
 import site.xiaozk.dailyfitness.settings.ui.ai.AiCoachSettingsContent
 import site.xiaozk.dailyfitness.settings.ui.ai.AiCoachSettingsViewModel
 import site.xiaozk.dailyfitness.widget.SubPageScaffold
@@ -22,7 +23,7 @@ fun AiCoachSettingsPage() {
     val state by viewModel.state.collectAsState()
     val navBackStack = LocalNavBackStack.current
     SubPageScaffold(
-        title = stringResource(SettingsR.string.ai_settings_title),
+        title = stringResource(SettingsUiRes.string.ai_settings_title),
         onBack = { navBackStack.removeLastOrNull() },
     ) { scaffold ->
         AiCoachSettingsContent(

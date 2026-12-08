@@ -12,7 +12,8 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
+import site.xiaozk.dailyfitness.settings.ui.resources.*
 
 /**
  * Settings tab home: a simple list of entries into the dedicated settings pages.
@@ -34,14 +35,14 @@ fun SettingsHomeContent(
             .verticalScroll(rememberScrollState()),
     ) {
         SettingsEntry(
-            title = stringResource(R.string.settings_ai_entry_title),
-            summary = stringResource(R.string.settings_ai_entry_summary),
+            title = stringResource(Res.string.settings_ai_entry_title),
+            summary = stringResource(Res.string.settings_ai_entry_summary),
             onClick = onOpenAiSettings,
         )
         HorizontalDivider()
         SettingsEntry(
-            title = stringResource(R.string.settings_export_entry_title),
-            summary = stringResource(R.string.settings_export_entry_summary),
+            title = stringResource(Res.string.settings_export_entry_title),
+            summary = stringResource(Res.string.settings_export_entry_summary),
             onClick = onOpenExportData,
         )
         HorizontalDivider()

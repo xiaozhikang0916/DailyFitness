@@ -33,10 +33,10 @@ Gradle modules are declared in `settings.gradle`:
 :session        Kotlin Multiplatform module: session logic + Android service/notification
 :database       Kotlin Multiplatform module (Android + iOS): Room database, DAOs, repository implementations
 :repository     Kotlin Multiplatform module (Android + iOS): interfaces + domain models shared across modules
-:calendar       Reusable Compose calendar widgets
-:chart          Reusable Compose line-chart widgets (Vico wrapper)
+:calendar       KMP/Compose Multiplatform calendar widgets (Compose Resources)
+:chart          KMP/Compose Multiplatform line-chart widgets (Vico 3 wrapper)
 :settings       Kotlin Multiplatform module (Android + iOS): settings logic + data definitions
-:settings-ui    Settings Compose UI + ViewModels (AI settings, data export)
+:settings-ui    KMP/Compose Multiplatform settings UI + ViewModels (Compose Resources)
 :ai-coach       Kotlin Multiplatform module (Android + iOS): AI Coach domain layer
 :ai-coach-ui    AI Coach Compose UI + FlowRedux state machine
 :composeApp     KMP/Compose Multiplatform app shell (currently iOS targets only)
@@ -236,6 +236,16 @@ navigation. Set counts are derived from repositories; only `active`/`startedAt` 
 - The iOS actual logs through `NSLog`; keep the facade in `commonMain` free of platform APIs.
 - Add `implementation(project(":logging"))` to any module that needs to log.
 
+### Compose Resources in KMP modules
+
+- `:calendar` and `:settings-ui` keep user-facing strings/weekday labels in
+  `src/commonMain/composeResources/`.
+- Set `androidResources { enable = true }` in the KMP Android target. Without it the
+  Compose resources asset task has no output directory and an Android app fails at runtime with
+  `MissingResourceException` even though compilation succeeds.
+- The generated `Res` class is configured with an explicit `packageOfResClass`; import the
+  generated accessor properties as well as `Res` (wildcard import is fine for many strings).
+
 ### UI conventions
 
 - One Composable per file where practical, grouped under `page/<feature>/`.
@@ -243,7 +253,8 @@ navigation. Set counts are derived from repositories; only `active`/`startedAt` 
   `NavDisplay`.
 - Shared UI state is passed via composition locals: `LocalNavBackStack`,
   `LocalAppSnackbarHostState` (`nav/AppLocals.kt`).
-- Reusable widgets live in `app/.../widget/`; reusable visual components in `:calendar` / `:chart`.
+- Reusable widgets live in `app/.../widget/`; reusable visual components in the KMP
+  `:calendar` / `:chart` modules.
 - All user-facing strings go to `res/values/strings.xml` **and** `res/values-zh-rCN/strings.xml`
   (the app ships English + Simplified Chinese). Keep both in sync.
 - Use Material 3 theming from `theme/`; do not introduce a second theme.
@@ -270,7 +281,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 ./gradlew test
 
 # KMP modules use Android host tests
-./gradlew :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest
+./gradlew :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :ai-coach:testAndroidHostTest
 
 # iOS DataStore runtime smoke test (macOS only)
 ./gradlew :session:iosSimulatorArm64Test
@@ -289,7 +300,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
   the project **builds** and that the **unit tests of every module touched by the change pass**.
   At minimum run `./gradlew assembleDebug` plus the affected modules' tests, e.g.
   `./gradlew :app:testDebugUnitTest :ai-coach-ui:testDebugUnitTest`. When in doubt, run the full
-  `./gradlew test :database:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest`.
+  `./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :ai-coach:testAndroidHostTest`.
   Do not push or open an MR with a failing build or failing tests.
 - Release signing is read from env vars: `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
   `KEY_ALIAS_PASSWORD`. Never commit `release.keystore` or `local.properties`.

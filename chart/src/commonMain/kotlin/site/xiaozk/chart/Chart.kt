@@ -24,13 +24,14 @@ import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
 import com.patrykandpatrick.vico.compose.common.vicoTheme
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
-import java.text.DecimalFormat
+import kotlin.jvm.JvmInline
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.log10
 import kotlin.math.pow
+import kotlin.math.roundToLong
 
 /**
  * @author: xiaozhikang
@@ -44,9 +45,6 @@ fun LineChart(
     displayMonth: YearMonth,
     modifier: Modifier = Modifier,
 ) {
-    val format = remember {
-        DecimalFormat("0.00")
-    }
     val model = remember(line) { line.chartModel }
     val points = remember(line) { line.points }
     val rangeProvider = remember(line, displayMonth) {
@@ -83,7 +81,7 @@ fun LineChart(
                 ),
                 startAxis = VerticalAxis.rememberStart(
                     valueFormatter = CartesianValueFormatter { _, value, _ ->
-                        format.format(value)
+                        formatTwoDecimals(value)
                     },
                     guideline = rememberAxisGuidelineComponent(fill = Fill(guidelineColor)),
                 ),
@@ -125,7 +123,8 @@ value class BodyChartLine(
     /** The day-to-value points of the chart, with one point per day and non-positive values dropped. */
     val points: List<Pair<Int, Float>>
         get() = line.groupBy { it.date }
-            .toSortedMap()
+            .entries
+            .sortedBy { it.key }
             .mapNotNull { (date, points) ->
                 points.filter { it.value > 0 }
                     .minByOrNull { it.value }
@@ -151,4 +150,12 @@ internal fun Float.displayCeil(): Float {
     if (this == 0f) return 0f
     val digits = log10(this).toInt()
     return (this.div(10f.pow(digits)) + 1).toInt().times(10f.pow(digits))
+}
+
+
+private fun formatTwoDecimals(value: Double): String {
+    val rounded = (value * 100.0).roundToLong()
+    val sign = if (rounded < 0) "-" else ""
+    val absolute = if (rounded < 0) -rounded else rounded
+    return "$sign${absolute / 100}.${(absolute % 100).toString().padStart(2, '0')}"
 }

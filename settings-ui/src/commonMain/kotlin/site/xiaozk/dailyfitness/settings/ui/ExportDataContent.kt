@@ -17,8 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import site.xiaozk.dailyfitness.settings.ui.resources.*
 
 /**
  * Data-export form - purely presentational.
@@ -42,7 +43,7 @@ fun ExportDataContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = stringResource(R.string.export_description),
+            text = stringResource(Res.string.export_description),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.outline,
         )
@@ -61,22 +62,22 @@ fun ExportDataContent(
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
-                    Text(stringResource(R.string.export_exporting))
+                    Text(stringResource(Res.string.export_exporting))
                 }
             } else {
-                Text(stringResource(R.string.export_action))
+                Text(stringResource(Res.string.export_action))
             }
         }
         state.exportedPath?.let { path ->
             Text(
-                text = stringResource(R.string.export_success, path),
+                text = stringResource(Res.string.export_success, path),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
         if (state.failed) {
             Text(
-                text = stringResource(R.string.export_failed),
+                text = stringResource(Res.string.export_failed),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )

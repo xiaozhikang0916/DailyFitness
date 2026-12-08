@@ -48,7 +48,7 @@ jobs:
         run: chmod +x gradlew
       # Android 聚合任务 + KMP 领域模块的 Android host tests
       - name: Run unit tests (all modules)
-        run: ./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest
+        run: ./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :ai-coach:testAndroidHostTest
 
   # ===================== main 推送的构建（build 与 test 并行） =====================
 
@@ -97,7 +97,7 @@ jobs:
         run: chmod +x gradlew
       # Android 聚合任务 + KMP 领域模块的 Android host tests
       - name: Run unit tests (all modules)
-        run: ./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :ai-coach:testAndroidHostTest
+        run: ./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :ai-coach:testAndroidHostTest
 
   # ===================== tag 触发的 release =====================
 
