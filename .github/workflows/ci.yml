@@ -49,6 +49,37 @@ jobs:
       # Android 聚合任务 + KMP 领域模块的 Android host tests
       - name: Run unit tests (all modules)
         run: ./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :composeApp:testAndroidHostTest :ai-coach:testAndroidHostTest
+      # Room 仪器测试只编译不运行（需要设备/模拟器）
+      - name: Compile Room instrumented tests
+        run: ./gradlew :database:assembleAndroidDeviceTest
+
+  # 1c) PR 触发：iOS 编译 + 链接 + 模拟器运行时测试（必须 macOS runner）
+  ios-build-test:
+    name: Build and test iOS (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: macos-latest   # Apple Silicon：iosSimulatorArm64 需要 arm64 host
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+      # Kotlin/Native 工具链与依赖较大，缓存能省几分钟
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      # 这三个任务会在 iOS Simulator 上真实跑：Room 建库、session DataStore、Koin 图解析
+      - name: Run iOS simulator tests
+        run: ./gradlew :database:iosSimulatorArm64Test :session:iosSimulatorArm64Test :composeApp:iosSimulatorArm64Test
+      - name: Link iOS framework
+        run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
+      - name: Build iOS app
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build
 
   # ===================== main 推送的构建（build 与 test 并行） =====================
 
@@ -98,6 +129,35 @@ jobs:
       # Android 聚合任务 + KMP 领域模块的 Android host tests
       - name: Run unit tests (all modules)
         run: ./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :composeApp:testAndroidHostTest :ai-coach:testAndroidHostTest
+      # Room 仪器测试只编译不运行（需要设备/模拟器）
+      - name: Compile Room instrumented tests
+        run: ./gradlew :database:assembleAndroidDeviceTest
+
+  # 2c) main 分支推送：与 Android job 并行验证 iOS
+  main-ios:
+    name: Build and test iOS (main)
+    if: github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name == 'main'
+    runs-on: macos-latest   # Apple Silicon：iosSimulatorArm64 需要 arm64 host
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Run iOS simulator tests
+        run: ./gradlew :database:iosSimulatorArm64Test :session:iosSimulatorArm64Test :composeApp:iosSimulatorArm64Test
+      - name: Link iOS framework
+        run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
+      - name: Build iOS app
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build
 
   # ===================== tag 触发的 release =====================
 
