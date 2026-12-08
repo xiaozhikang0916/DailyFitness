@@ -74,12 +74,19 @@ kotlin {
             implementation(libs.androidx.core.ktx)
         }
 
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+            implementation(compose.uiTest)
+        }
+
         getByName("androidHostTest") {
             dependencies {
                 implementation(libs.junit)
                 implementation(libs.coroutine.test)
             }
         }
+
     }
 }
 

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Density
@@ -43,6 +44,9 @@ import site.xiaozk.dailyfitness.page.action.parts.AddTrainPartPage
 import kotlin.math.max
 import kotlin.math.min
 import site.xiaozk.dailyfitness.resources.*
+
+/** Test tag of the shared floating action button (used by the iOS UI smoke tests). */
+const val AppFabTestTag = "app_fab"
 
 /**
  * @author: xiaozhikang
@@ -71,6 +75,8 @@ fun HostFab(
             onClick = {
                 showFabMenu = !showFabMenu
             },
+            // Stable handle for the UI tests: the FAB only renders an icon (no text/description).
+            modifier = Modifier.testTag(AppFabTestTag),
             topAppBarState = topAppBarState
         ) {
             Image(
