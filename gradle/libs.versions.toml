@@ -28,6 +28,7 @@ compose-icons = "1.7.3"
 room = "2.8.5"
 sqlite = "2.7.1"
 navigation3 = "1.2.2"
+navigation3-jb = "1.2.0"
 lifecycle-viewmodel-navigation3 = "2.11.1"
 
 vico = "3.4.0"
@@ -80,6 +81,7 @@ androidx-composeUiTooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+jb-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3-jb" }
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle-viewmodel-navigation3" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 
@@ -103,7 +105,7 @@ koog-agents = { module = "ai.koog:koog-agents", version.ref = "koog" }
 koog-prompt-executor-llms-all = { module = "ai.koog:prompt-executor-llms-all", version.ref = "koog-beta" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
-flowredux = { module = "com.freeletics.flowredux2:flowredux-android", version.ref = "flowredux" }
+flowredux = { module = "com.freeletics.flowredux2:flowredux", version.ref = "flowredux" }
 
 a2ui-compose-runtime = { module = "androidx.a2ui.compose:compose-runtime", version.ref = "a2ui-compose" }
 a2ui-compose-ui = { module = "androidx.a2ui.compose:compose-ui", version.ref = "a2ui-compose" }

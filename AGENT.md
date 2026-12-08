@@ -29,7 +29,7 @@ hardcoded in module build files.
 Gradle modules are declared in `settings.gradle`:
 
 ```
-:app            Android application entry point (UI pages, navigation host, DI wiring)
+:app            Android host shell: MainActivity/Application, DI, SAF, notification service wiring
 :session        Kotlin Multiplatform module: session logic + Android service/notification
 :database       Kotlin Multiplatform module (Android + iOS): Room database, DAOs, repository implementations
 :repository     Kotlin Multiplatform module (Android + iOS): interfaces + domain models shared across modules
@@ -39,7 +39,7 @@ Gradle modules are declared in `settings.gradle`:
 :settings-ui    KMP/Compose Multiplatform settings UI + ViewModels (Compose Resources)
 :ai-coach       Kotlin Multiplatform module (Android + iOS): AI Coach domain layer
 :ai-coach-ui    AI Coach Compose UI + FlowRedux state machine
-:composeApp     KMP/Compose Multiplatform app shell (currently iOS targets only)
+:composeApp     KMP/Compose Multiplatform app shell (Android + iOS): pages, NavDisplay, theme, widgets, VMs
 :logging        KMP logging facade: Android Log / iOS NSLog
 iosApp          Xcode app target: SwiftUI + ComposeUIViewController (not a Gradle module)
 ```
@@ -79,20 +79,27 @@ Rules of thumb:
 ```
 app/src/main/java/site/xiaozk/dailyfitness/
 ├── MainActivity.kt              # ComponentActivity, forwards intents to NavIntentBus
-├── AppHost.kt                   # Root Compose: NavDisplay + composition locals
 ├── FitnessApplication.kt        # startKoin { appModules(...) + extraModules() }
-├── nav/                         # Navigation3 routes, intent bus, app-side nav mappers
-├── page/                        # Screen composables grouped by feature
+├── di/                          # Android host Koin graph: Platform / Database / Domain / Logger
+├── export/                      # Android SAF export provider
+├── nav/                         # Android notification navigation provider
+└── page/aicoach/                # AI Coach host page (A2UI is Android-only)
+
+composeApp/src/commonMain/kotlin/site/xiaozk/dailyfitness/
+├── AppHost.kt                   # Root Compose: NavDisplay + composition locals (AI tab slot)
+├── nav/                         # Navigation3 routes, NavIntentBus, snackbar, session mapper
+├── page/                        # Shared screen composables grouped by feature
 │   ├── training/                # Home workout, monthly view, day detail, add-set flow
 │   ├── body/                    # Body data pages
 │   ├── action/                  # Train part/action library pages
-│   ├── aicoach/                 # AI Coach host page
 │   └── settings/                # Settings tab, AI settings + data export pages
 ├── widget/                      # Reusable app widgets (scaffold, FAB, dropdown, chips…)
-├── theme/                       # Compose theme (Color/Type/Theme)
-├── di/                          # Koin graph: Platform / Database / Domain / ViewModel modules
-├── base/                        # BaseIntent / IntentResult / ActionStatus contracts
-└── utils/                       # Formatting and unit helpers
+├── theme/                       # Compose theme (Color/Type/Theme; dynamic color expect/actual)
+├── di/                          # Shared ViewModel/reducer Koin module
+└── utils/                       # Formatting and unit helpers (date format expect/actual)
+
+composeApp/src/androidMain/     # Android-only AppHost bits (session launcher, dynamic color)
+composeApp/src/iosMain/         # iOS-only AppHost bits (session launcher, dynamic color)
 ```
 
 Test sources of KMP modules live under `src/androidHostTest/kotlin/...`; Android instrumented
@@ -108,10 +115,12 @@ Composables never touch DAOs directly; ViewModels never reference Android UI typ
 
 ### Navigation (Navigation 3)
 
-- All destinations are `@Serializable` `NavKey` subtypes in `app/.../nav/Routes.kt`.
+- All destinations are `@Serializable` `NavKey` subtypes in `composeApp/.../nav/Routes.kt`.
   Arguments are typed properties on the route (no string URLs / JSON encoding).
-- `AppHost.kt` owns the `NavBackStack<NavKey>` and the `NavDisplay` entry provider.
+- `composeApp/.../AppHost.kt` owns the `NavBackStack<NavKey>` and the `NavDisplay` entry provider.
   Start destination is `HomeTraining`; the back stack is flat.
+- Pages never receive or mutate the `NavBackStack`; `AppHost` passes explicit navigation/back
+  callbacks into each entry. `NavDisplay(onBack = ...)` handles system/predictive back.
 - Bottom tabs are modeled by the `HomeTab` enum.
 - Dialogs are local UI state, **not** nav destinations.
 - The back stack must survive process death: keep routes `@Serializable` and register new
@@ -119,8 +128,10 @@ Composables never touch DAOs directly; ViewModels never reference Android UI typ
 - Cross-module navigation is decoupled via capabilities:
   - `:session` defines `WorkoutSessionNavProvider` (PendingIntents), implemented by `:app`
     (`AppSessionNavProvider`).
-  - Notification intents are routed through `NavIntentBus` and mapped to routes in
-    `SessionNavMapper.kt`.
+  - Android notification actions are mapped to a platform-neutral action string and routed
+    through `NavIntentBus`; `SessionNavMapper.kt` maps them to routes.
+  - AI Coach is Android-only: `:app` passes `AiCoachHomePage` through the `aiCoachContent` slot
+    and iOS hides the tab via `LocalShowAiCoach = false`.
 
 ### State management
 
@@ -220,9 +231,11 @@ navigation. Set counts are derived from repositories; only `active`/`startedAt` 
 
 ### iOS app shell
 
-- `:composeApp` is currently iOS-only: it hosts the shared Compose UI and exposes
-  `MainViewController()` for Swift. Add an Android target when the Android UI starts consuming it.
-- `iosApp` is a minimal SwiftUI wrapper around `ComposeUIViewController`.
+- `:composeApp` hosts the shared Compose UI for Android and iOS and exposes
+  `MainViewController()` for Swift. The Android app consumes its Android target.
+- `iosApp` is a minimal SwiftUI wrapper around `ComposeUIViewController`; it still uses the
+  minimal `App()` probe and will switch to the shared `AppHost` when the iOS Koin/platform graph
+  is wired.
 - `iosApp/iosApp/Info.plist` must keep
   `CADisableMinimumFrameDurationOnPhone = true`; Compose Multiplatform fails at startup otherwise.
 - The Xcode build phase runs
@@ -238,8 +251,9 @@ navigation. Set counts are derived from repositories; only `active`/`startedAt` 
 
 ### Compose Resources in KMP modules
 
-- `:calendar` and `:settings-ui` keep user-facing strings/weekday labels in
-  `src/commonMain/composeResources/`.
+- `:composeApp`, `:calendar` and `:settings-ui` keep user-facing strings/weekday labels in
+  `src/commonMain/composeResources/`. The Android app only keeps `app_name` in its own
+  `res/values/strings.xml` for the manifest.
 - Set `androidResources { enable = true }` in the KMP Android target. Without it the
   Compose resources asset task has no output directory and an Android app fails at runtime with
   `MissingResourceException` even though compilation succeeds.
@@ -251,13 +265,14 @@ navigation. Set counts are derived from repositories; only `active`/`startedAt` 
 - One Composable per file where practical, grouped under `page/<feature>/`.
 - Each screen hosts its own `Scaffold` (top bar / bottom bar / FAB); `AppHost` only hosts
   `NavDisplay`.
-- Shared UI state is passed via composition locals: `LocalNavBackStack`,
-  `LocalAppSnackbarHostState` (`nav/AppLocals.kt`).
-- Reusable widgets live in `app/.../widget/`; reusable visual components in the KMP
+- App-wide UI state is passed via composition locals: `LocalAppSnackbarHostState` and
+  `LocalShowAiCoach` (`nav/AppLocals.kt`). The navigation back stack is **not** a composition
+  local; navigation and back actions are explicit callbacks from `AppHost`.
+- Reusable widgets live in `composeApp/.../widget/`; reusable visual components in the KMP
   `:calendar` / `:chart` modules.
-- All user-facing strings go to `res/values/strings.xml` **and** `res/values-zh-rCN/strings.xml`
-  (the app ships English + Simplified Chinese). Keep both in sync.
-- Use Material 3 theming from `theme/`; do not introduce a second theme.
+- All user-facing strings go to `composeResources/values/strings.xml` **and**
+  `values-zh-rCN/strings.xml` (the app ships English + Simplified Chinese). Keep both in sync.
+- Use Material 3 theming from `composeApp/.../theme/`; do not introduce a second theme.
 - Preview sample data belongs in `src/debug` `PreviewParameterProvider`s.
 
 ## Build & Test Commands
@@ -281,7 +296,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 ./gradlew test
 
 # KMP modules use Android host tests
-./gradlew :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :ai-coach:testAndroidHostTest
+./gradlew :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :composeApp:testAndroidHostTest :ai-coach:testAndroidHostTest
 
 # iOS DataStore runtime smoke test (macOS only)
 ./gradlew :session:iosSimulatorArm64Test

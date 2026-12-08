@@ -1,0 +1,129 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package site.xiaozk.dailyfitness.page.body.add
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import org.koin.compose.viewmodel.koinViewModel
+import site.xiaozk.dailyfitness.base.ActionStatus
+import site.xiaozk.dailyfitness.nav.AddFailedSnackbar
+import site.xiaozk.dailyfitness.nav.AddSuccessSnackbar
+import site.xiaozk.dailyfitness.nav.LocalAppSnackbarHostState
+import site.xiaozk.dailyfitness.repository.model.BodyField
+import site.xiaozk.dailyfitness.utils.label
+import site.xiaozk.dailyfitness.utils.trailing
+import site.xiaozk.dailyfitness.widget.DialogPageScaffold
+import site.xiaozk.dailyfitness.widget.ScaffoldProperty
+import site.xiaozk.dailyfitness.resources.*
+
+/**
+ * @author: xiaozhikang
+ * @mail: xiaozhikang0916@gmail.com
+ * @create: 2023/2/27
+ */
+
+@Composable
+fun AddDailyBodyDetail(onBack: () -> Unit) {
+    val viewModel: AddDailyBodyViewModel = koinViewModel()
+    val pageState = viewModel.stateFlow.collectAsState()
+
+    val appSnackbarHostState = LocalAppSnackbarHostState.current
+    val title = stringResource(Res.string.title_add_body_data)
+    val actionSave = stringResource(Res.string.top_action_save)
+    LaunchedEffect(key1 = pageState.value.submitStatus) {
+        if (pageState.value.submitStatus == ActionStatus.Done) {
+            appSnackbarHostState.showSnackbar(AddSuccessSnackbar)
+            onBack()
+        } else if (pageState.value.submitStatus is ActionStatus.Failed) {
+            appSnackbarHostState.showSnackbar(AddFailedSnackbar)
+        }
+    }
+    DialogPageScaffold(
+        title = title,
+        onBack = onBack,
+        actions = {
+            TextButton(onClick = { viewModel.reduce(SubmitBodyIntent) }) {
+                Text(actionSave)
+            }
+        }
+    ) { scaffoldProperty ->
+        AddDailyBodyDetail(pageState.value, viewModel::reduce, scaffoldProperty)
+    }
+}
+
+@Composable
+fun AddDailyBodyDetail(
+    state: AddDailyBodyState,
+    onIntent: (IDailyBodyIntent) -> Unit,
+    scaffoldProperty: ScaffoldProperty = ScaffoldProperty(),
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp)
+            .nestedScroll(scaffoldProperty.scrollConnection),
+        contentPadding = scaffoldProperty.padding,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        val focus = BodyField.values().map { FocusRequester() }
+        itemsIndexed(
+            BodyField.values(),
+            span = { _, it ->
+                when (it) {
+                    BodyField.Weight -> GridItemSpan(2)
+                    else -> GridItemSpan(1)
+                }
+            }
+        ) { index, it ->
+            OutlinedTextField(
+                value = state.bodyField.getField(it),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focus[index]),
+                onValueChange = { input -> onIntent(InputIntent(input, it)) },
+                label = {
+                    Text(text = it.label)
+                },
+                trailingIcon = {
+                    Text(text = it.trailing)
+                },
+                supportingText = {
+                    if (state.bodyField.checkFieldValid(it).not()) {
+                        Text(text = stringResource(Res.string.hint_invalid_input_num))
+                    }
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = if (index < BodyField.values().size - 1) ImeAction.Next else ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(onNext = { focus.getOrNull(index + 1)?.requestFocus() }),
+                isError = state.bodyField.checkFieldValid(it).not()
+            )
+        }
+    }
+}

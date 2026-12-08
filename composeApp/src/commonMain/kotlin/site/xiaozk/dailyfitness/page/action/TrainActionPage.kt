@@ -1,0 +1,138 @@
+package site.xiaozk.dailyfitness.page.action
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.unit.dp
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+import site.xiaozk.dailyfitness.repository.model.DailyWorkoutAction
+import site.xiaozk.dailyfitness.repository.model.TrainActionStaticPage
+import site.xiaozk.dailyfitness.widget.ScaffoldProperty
+import site.xiaozk.dailyfitness.widget.SubPageScaffold
+import site.xiaozk.dailyfitness.page.training.add.DeleteDailyWorkout
+import site.xiaozk.dailyfitness.resources.*
+
+/**
+ * @author: xiaozhikang
+ * @create: 2023/3/22
+ */
+
+@Composable
+fun TrainActionPage(
+    actionId: Int,
+    onBack: () -> Unit,
+    onOpenEdit: (partId: Int, actionId: Int) -> Unit,
+) {
+    val viewModel = koinViewModel<TrainPartViewModel>(
+        parameters = { parametersOf(-1, actionId) },
+    )
+    val actionState = viewModel.trainActionStatic.collectAsState(initial = TrainActionStaticPage()).value
+    var deleteActionId by remember { mutableStateOf<Int?>(null) }
+    var deleteWorkoutId by remember { mutableStateOf<Int?>(null) }
+
+    if (actionState == null) {
+        SideEffect {
+            onBack()
+        }
+    } else {
+        val title = stringResource(Res.string.title_train_action)
+        val actionEditDesc = stringResource(Res.string.action_desc_edit_train_action)
+        val actionDeleteDesc = stringResource(Res.string.action_desc_delete_train_action)
+        SubPageScaffold(
+            title = title,
+            onBack = onBack,
+            actions = {
+                IconButton(
+                    onClick = {
+                        onOpenEdit(actionState.action.partId, actionState.action.id)
+                    }
+                ) {
+                    Icon(imageVector = Icons.Default.Edit, contentDescription = actionEditDesc)
+                }
+                IconButton(
+                    onClick = {
+                        deleteActionId = actionState.action.id
+                    }
+                ) {
+                    Icon(imageVector = Icons.Default.Delete, contentDescription = actionDeleteDesc)
+                }
+            }
+        ) { scaffoldProperty ->
+            TrainActionPage(
+                actionStaticPage = actionState,
+                onWorkoutLongClick = {
+                    deleteWorkoutId = it.id
+                },
+                scaffoldProperty = scaffoldProperty,
+            )
+        }
+        deleteActionId?.let { id ->
+            DeleteTrainActionDialog(
+                actionId = id,
+                onDismiss = { deleteActionId = null },
+            )
+        }
+        deleteWorkoutId?.let { id ->
+            DeleteDailyWorkout(
+                workoutId = id,
+                onDismiss = { deleteWorkoutId = null },
+            )
+        }
+    }
+}
+
+@Composable
+fun TrainActionPage(
+    actionStaticPage: TrainActionStaticPage,
+    onWorkoutLongClick: (DailyWorkoutAction) -> Unit = {},
+    scaffoldProperty: ScaffoldProperty = ScaffoldProperty(),
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp)
+            .nestedScroll(scaffoldProperty.scrollConnection),
+        contentPadding = scaffoldProperty.padding,
+    ) {
+        item {
+            TrainActionCard(
+                actionPage = actionStaticPage,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                isHead = true,
+            )
+        }
+        itemsIndexed(actionStaticPage.workouts) { index, workout ->
+            TrainActionWorkoutCard(
+                workout = workout,
+                modifier = Modifier
+                    .padding(horizontal = 4.dp, vertical = 12.dp)
+                    .fillMaxWidth(),
+                onCardLongClick = onWorkoutLongClick,
+            )
+            if (index < actionStaticPage.workoutCount - 1) {
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 4.dp))
+            }
+        }
+    }
+}

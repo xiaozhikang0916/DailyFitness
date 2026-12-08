@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
         // recreation (rotation / process death) restores via saved state instead,
         // so no duplicate navigation events are emitted.
         if (savedInstanceState == null) {
-            navIntentBus.emit(intent)
+            navIntentBus.emit(intent.action)
         }
         // Go edge-to-edge: draw behind the system bars and handle insets in Compose.
         // The app is light-themed only, so keep fully transparent bars with dark
@@ -59,13 +59,22 @@ class MainActivity : ComponentActivity(), KoinComponent {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         setContent {
-            AppHost(navIntentBus = navIntentBus)
+            AppHost(
+                navIntentBus = navIntentBus,
+                aiCoachContent = { onTabSelected, onOpenSettings, onAdoptSuggestion ->
+                    site.xiaozk.dailyfitness.page.aicoach.AiCoachHomePage(
+                        onTabSelected = onTabSelected,
+                        onOpenSettings = onOpenSettings,
+                        onAdoptSuggestion = onAdoptSuggestion,
+                    )
+                },
+            )
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        navIntentBus.emit(intent)
+        navIntentBus.emit(intent.action)
     }
 
     override fun onDestroy() {
