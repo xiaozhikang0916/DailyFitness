@@ -22,7 +22,6 @@ import site.xiaozk.dailyfitness.aicoach.engine.IAiCoach
 import site.xiaozk.dailyfitness.repository.IDailyWorkoutRepository
 import site.xiaozk.dailyfitness.repository.IUserRepository
 import site.xiaozk.dailyfitness.repository.model.DailyWorkout
-import javax.inject.Inject
 
 /**
  * FlowRedux 2.x state machine factory for the AI Coach tab.
@@ -52,7 +51,7 @@ import javax.inject.Inject
  * - NoTrainParts: [AiCoachUiAction.Refresh] starts a fresh turn once a library exists
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class AiCoachStateMachine @Inject constructor(
+class AiCoachStateMachine(
     private val aiCoach: IAiCoach,
     private val configProvider: AiCoachConfigProvider,
     private val userRepository: IUserRepository,

@@ -84,3 +84,8 @@ lint/tmp/
 # mac ds_store
 .DS_Store
 */.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/

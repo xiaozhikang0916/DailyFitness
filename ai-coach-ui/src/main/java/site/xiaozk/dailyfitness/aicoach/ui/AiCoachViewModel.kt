@@ -7,7 +7,6 @@ import androidx.a2ui.model.processor.processInput
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.freeletics.flowredux2.FlowReduxStateMachine
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -18,7 +17,6 @@ import site.xiaozk.dailyfitness.aicoach.engine.CoachMessageContent
 import site.xiaozk.dailyfitness.aicoach.engine.CoachSuggestion
 import site.xiaozk.dailyfitness.aicoach.ui.a2ui.DailyFitnessA2uiActions
 import site.xiaozk.dailyfitness.aicoach.ui.a2ui.DailyFitnessA2uiCatalog
-import javax.inject.Inject
 
 /**
  * Activity-scoped tab ViewModel launching the FlowRedux [AiCoachStateMachine]
@@ -29,8 +27,7 @@ import javax.inject.Inject
  * today-training state - lives in [AiCoachUiState], which is why an activity-scoped
  * VM is enough for the chat to survive bottom-tab switches.
  */
-@HiltViewModel
-class AiCoachViewModel @Inject constructor(
+class AiCoachViewModel(
     stateMachineFactory: AiCoachStateMachine,
 ) : ViewModel() {
 

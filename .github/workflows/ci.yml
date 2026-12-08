@@ -1,5 +1,8 @@
 name: CI
 
+# iOS 验证不在本工作流里：macOS arm64 runner 容量紧张会导致 job 排队后被取消，
+# 所以 iOS 单独的 `.github/workflows/ios.yml` 手动触发并允许失败。
+
 on:
   push:
     branches:
@@ -46,9 +49,12 @@ jobs:
           java-version: '17'
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
-      # test 为所有模块所有变体的单元测试聚合任务（AGP 任务为 test<Variant>UnitTest）
+      # Android 聚合任务 + KMP 领域模块的 Android host tests
       - name: Run unit tests (all modules)
-        run: ./gradlew test
+        run: ./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :composeApp:testAndroidHostTest :ai-coach:testAndroidHostTest
+      # Room 仪器测试只编译不运行（需要设备/模拟器）
+      - name: Compile Room instrumented tests
+        run: ./gradlew :database:assembleAndroidDeviceTest
 
   # ===================== main 推送的构建（build 与 test 并行） =====================
 
@@ -95,9 +101,12 @@ jobs:
           java-version: '17'
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
-      # test 为所有模块所有变体的单元测试聚合任务（AGP 任务为 test<Variant>UnitTest）
+      # Android 聚合任务 + KMP 领域模块的 Android host tests
       - name: Run unit tests (all modules)
-        run: ./gradlew test
+        run: ./gradlew test :database:testAndroidHostTest :session:testAndroidHostTest :settings:testAndroidHostTest :settings-ui:testAndroidHostTest :composeApp:testAndroidHostTest :ai-coach:testAndroidHostTest
+      # Room 仪器测试只编译不运行（需要设备/模拟器）
+      - name: Compile Room instrumented tests
+        run: ./gradlew :database:assembleAndroidDeviceTest
 
   # ===================== tag 触发的 release =====================
 

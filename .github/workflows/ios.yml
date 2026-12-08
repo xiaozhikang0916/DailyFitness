@@ -1,0 +1,45 @@
+name: iOS CI
+
+# iOS 验证独立于 PR 流水线：GitHub 的 macOS arm64 runner 容量紧张，
+# 官方提示 "Due to capacity constraints, jobs targeting macOS arm64 runners may
+# experience longer queue times"，排队约 15 分钟后 job 会被直接取消。
+# 因此这里只保留手动触发，并且允许失败（不影响 PR 合并）。
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # iOS framework 编译/链接 + 模拟器运行时测试 + Xcode 壳构建。
+  # 需要一个 arm64 的 macOS runner：iosSimulatorArm64 目标只能跑在 Apple Silicon 上
+  # （iosX64 因 androidx.annotation 没有 iosX64 variant 而启用不了）。
+  ios-build-test:
+    name: Build and test iOS
+    runs-on: macos-latest
+    # 容量不足导致的失败/取消不会把整条流水线标红；具体哪一步失败仍可在 run 里看到。
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+      # Kotlin/Native 工具链与依赖较大，缓存能省几分钟
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      # 这三个任务在 iOS Simulator 上真实运行：Room 建库、session DataStore、Koin 图解析
+      # 以及 AppHost 的主流程 UI 测试
+      - name: Run iOS simulator tests
+        run: ./gradlew :database:iosSimulatorArm64Test :session:iosSimulatorArm64Test :composeApp:iosSimulatorArm64Test
+      - name: Link iOS framework
+        run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
+      - name: Build iOS app
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build

@@ -1,60 +1,62 @@
-@Suppress("DSL_SCOPE_VIOLATION") // TODO: Remove once KTIJ-19369 is fixed
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kmp.library)
+    alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
 }
 
-android {
-    namespace = "site.xiaozk.dailyfitness.settings.ui"
-    compileSdk = 37
-    compileSdkMinor = 2
-
-    defaultConfig {
+kotlin {
+    android {
+        namespace = "site.xiaozk.dailyfitness.settings.ui"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 2
+            }
+        }
         minSdk = 29
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
-    }
+        androidResources {
+            enable = true
+        }
 
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+        withHostTestBuilder {}.configure {}
+
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.toVersion(libs.versions.java.get())
-        targetCompatibility = JavaVersion.toVersion(libs.versions.java.get())
+
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.compose.components.resources)
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.ui)
+            implementation(libs.koin.core)
+            implementation(libs.koin.core.viewmodel)
+            implementation(libs.coroutine.core)
+            implementation(libs.datetime)
+            implementation(libs.kotlinx.io.core)
+            implementation(project(":settings"))
+            implementation(project(":repository"))
+        }
+
+        getByName("androidHostTest") {
+            dependencies {
+                implementation(libs.junit)
+                implementation(libs.coroutine.test)
+            }
+        }
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
-}
-
-dependencies {
-    ksp(libs.android.hilt.compiler)
-    implementation(libs.android.hilt.lib)
-    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
-    implementation(libs.coroutine.core)
-    implementation(libs.datetime)
-    implementation(libs.kotlinx.io.core)
-    implementation(libs.androidx.core.ktx)
-
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.bundles.androidx.compose)
-    implementation(libs.androidx.composeMaterialIconsCore)
-
-    implementation(project(":settings"))
-    implementation(project(":repository"))
-
-    testImplementation(libs.junit)
-    testImplementation(libs.coroutine.test)
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "site.xiaozk.dailyfitness.settings.ui.resources"
 }

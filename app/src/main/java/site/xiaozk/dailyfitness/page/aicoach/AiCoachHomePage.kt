@@ -15,20 +15,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.LocalActivity
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.ViewModelStoreOwner
-import site.xiaozk.dailyfitness.R
 import site.xiaozk.dailyfitness.aicoach.ui.AiCoachPageContent
 import site.xiaozk.dailyfitness.aicoach.ui.AiCoachViewModel
-import site.xiaozk.dailyfitness.nav.AddWorkoutAction
-import site.xiaozk.dailyfitness.nav.AiCoachSettings
 import site.xiaozk.dailyfitness.nav.LocalAppSnackbarHostState
-import site.xiaozk.dailyfitness.nav.LocalNavBackStack
 import site.xiaozk.dailyfitness.widget.AppBottomBar
+import site.xiaozk.dailyfitness.resources.*
+import site.xiaozk.dailyfitness.nav.HomeTab
+import site.xiaozk.dailyfitness.aicoach.engine.CoachSuggestion
 
 /**
  * App-side shell of the AI Coach bottom tab: top bar + bottom navigation (the
@@ -37,23 +36,24 @@ import site.xiaozk.dailyfitness.widget.AppBottomBar
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AiCoachHomePage() {
+fun AiCoachHomePage(
+    onTabSelected: (HomeTab) -> Unit,
+    onOpenSettings: () -> Unit,
+    onAdoptSuggestion: (CoachSuggestion) -> Unit,
+) {
     // Activity-scoped so the in-memory conversation survives bottom-tab switches
     // (switching tabs clears the nav back stack and its entry-scoped ViewModels).
     val activityOwner = LocalActivity.current as? ViewModelStoreOwner
     val viewModel: AiCoachViewModel = if (activityOwner != null) {
-        hiltViewModel(viewModelStoreOwner = activityOwner)
+        koinViewModel(viewModelStoreOwner = activityOwner)
     } else {
-        hiltViewModel()
+        koinViewModel()
     }
     val state by viewModel.state.collectAsState()
     val a2uiSurfaces by viewModel.a2uiSurfaces.collectAsState()
-    val navBackStack = LocalNavBackStack.current
     // Adopting from an agent-authored surface is an event: navigate once, never replay it.
     LaunchedEffect(viewModel) {
-        viewModel.adoptRequests.collect { suggestion ->
-            navBackStack.add(AddWorkoutAction(suggestion = suggestion))
-        }
+        viewModel.adoptRequests.collect(onAdoptSuggestion)
     }
     val appSnackbarHostState = LocalAppSnackbarHostState.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -63,7 +63,7 @@ fun AiCoachHomePage() {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = stringResource(R.string.bottom_nav_title_ai),
+                        text = stringResource(Res.string.bottom_nav_title_ai),
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Center,
                     )
@@ -72,7 +72,7 @@ fun AiCoachHomePage() {
             )
         },
         bottomBar = {
-            AppBottomBar(backStack = navBackStack)
+            AppBottomBar(currentTab = HomeTab.AI_COACH, onTabSelected = onTabSelected)
         },
         snackbarHost = {
             SnackbarHost(appSnackbarHostState.snackbarHostState)
@@ -87,8 +87,8 @@ fun AiCoachHomePage() {
             ),
             onRefresh = viewModel::refresh,
             onCancel = viewModel::cancel,
-            onOpenSettings = { navBackStack.add(AiCoachSettings) },
-            onAdoptSuggestion = { navBackStack.add(AddWorkoutAction(suggestion = it)) },
+            onOpenSettings = onOpenSettings,
+            onAdoptSuggestion = onAdoptSuggestion,
         )
     }
 }

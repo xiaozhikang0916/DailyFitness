@@ -10,19 +10,27 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import dagger.hilt.android.AndroidEntryPoint
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import site.xiaozk.dailyfitness.export.AndroidExportDirectoryProvider
 import site.xiaozk.dailyfitness.nav.NavIntentBus
-import javax.inject.Inject
 
-@AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+/**
+ * Host activity.
+ *
+ * The two dependencies below already come from the Koin graph: `AndroidExportDirectoryProvider`
+ * is a *capability* object that this activity configures through `attachLauncher`. It must be
+ * the exact instance the export ViewModel receives, so it has to be resolved from the same
+ * container - resolving it from Hilt here while the ViewModel resolves it from Koin produced
+ * an unattached provider (export silently returned "no folder").
+ *
+ * Every dependency is resolved from the Koin graph; Hilt is no longer involved here.
+ */
+class MainActivity : ComponentActivity(), KoinComponent {
 
-    @Inject
-    lateinit var navIntentBus: NavIntentBus
+    private val navIntentBus: NavIntentBus by inject()
 
-    @Inject
-    lateinit var exportDirectoryProvider: AndroidExportDirectoryProvider
+    private val exportDirectoryProvider: AndroidExportDirectoryProvider by inject()
 
     private lateinit var exportDirectoryLauncher: ActivityResultLauncher<Uri?>
 
@@ -40,7 +48,7 @@ class MainActivity : ComponentActivity() {
         // recreation (rotation / process death) restores via saved state instead,
         // so no duplicate navigation events are emitted.
         if (savedInstanceState == null) {
-            navIntentBus.emit(intent)
+            navIntentBus.emit(intent.action)
         }
         // Go edge-to-edge: draw behind the system bars and handle insets in Compose.
         // The app is light-themed only, so keep fully transparent bars with dark
@@ -51,13 +59,22 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         setContent {
-            AppHost(navIntentBus = navIntentBus)
+            AppHost(
+                navIntentBus = navIntentBus,
+                aiCoachContent = { onTabSelected, onOpenSettings, onAdoptSuggestion ->
+                    site.xiaozk.dailyfitness.page.aicoach.AiCoachHomePage(
+                        onTabSelected = onTabSelected,
+                        onOpenSettings = onOpenSettings,
+                        onAdoptSuggestion = onAdoptSuggestion,
+                    )
+                },
+            )
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        navIntentBus.emit(intent)
+        navIntentBus.emit(intent.action)
     }
 
     override fun onDestroy() {
