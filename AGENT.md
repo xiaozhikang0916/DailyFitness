@@ -356,11 +356,20 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 
 `.github/workflows/ci.yml`:
 
-- **Pull requests:** `assembleDebug` + `test` (parallel jobs).
+- **Pull requests:** `assembleDebug` + `test` (+ `:database:assembleAndroidDeviceTest`), parallel jobs.
 - **Push to `main`:** `assemble` (all variants, needs signing secrets) + `test`.
 - **Tags `v*`:** `assembleRelease`, generates the release notes from the MRs merged since the
   previous tag, then **publishes** the GitHub Release with the APK + `mapping.txt` (see
   [Release Process](#release-process)).
+
+`.github/workflows/ios.yml` (**manual** `workflow_dispatch`, allowed to fail):
+
+- macOS arm64 runner capacity is scarce - GitHub cancels queued macOS jobs after ~15 minutes
+  ("not acquired by Runner of type hosted"), so iOS is deliberately kept out of the PR path and
+  the job runs with `continue-on-error: true`.
+- Steps: `iosSimulatorArm64Test` for `:database` / `:session` / `:composeApp`,
+  `linkDebugFrameworkIosSimulatorArm64`, `xcodebuild -sdk iphonesimulator`.
+- Run it by hand before an iOS-affecting release: `gh workflow run "iOS CI"`.
 
 ## Release Process
 
