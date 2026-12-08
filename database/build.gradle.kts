@@ -45,6 +45,11 @@ kotlin {
             implementation(project(":repository"))
         }
 
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.coroutine.test)
+        }
+
         getByName("androidHostTest") {
             dependencies {
                 implementation(libs.junit)
@@ -62,7 +67,6 @@ kotlin {
         }
     }
 }
-
 ksp {
     arg("room.schemaLocation", File(projectDir, "schemas").path)
 }
