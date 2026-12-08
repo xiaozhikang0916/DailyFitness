@@ -27,7 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import site.xiaozk.dailyfitness.R
 import site.xiaozk.dailyfitness.base.ActionStatus
 import site.xiaozk.dailyfitness.nav.AddFailedSnackbar
@@ -48,7 +48,7 @@ import site.xiaozk.dailyfitness.widget.ScaffoldProperty
 
 @Composable
 fun AddDailyBodyDetail() {
-    val viewModel: AddDailyBodyViewModel = hiltViewModel()
+    val viewModel: AddDailyBodyViewModel = koinViewModel()
     val pageState = viewModel.stateFlow.collectAsState()
 
     val systemBack = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher

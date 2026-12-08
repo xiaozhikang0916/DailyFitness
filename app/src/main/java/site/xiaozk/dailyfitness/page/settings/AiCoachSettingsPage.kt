@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import site.xiaozk.dailyfitness.nav.LocalNavBackStack
 import site.xiaozk.dailyfitness.settings.ui.R as SettingsR
 import site.xiaozk.dailyfitness.settings.ui.ai.AiCoachSettingsContent
@@ -18,7 +18,7 @@ import site.xiaozk.dailyfitness.widget.SubPageScaffold
  */
 @Composable
 fun AiCoachSettingsPage() {
-    val viewModel: AiCoachSettingsViewModel = hiltViewModel()
+    val viewModel: AiCoachSettingsViewModel = koinViewModel()
     val state by viewModel.state.collectAsState()
     val navBackStack = LocalNavBackStack.current
     SubPageScaffold(

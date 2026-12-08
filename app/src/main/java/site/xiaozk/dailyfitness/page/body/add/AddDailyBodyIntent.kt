@@ -7,7 +7,6 @@ import site.xiaozk.dailyfitness.base.IntentResult
 import site.xiaozk.dailyfitness.repository.IPersonDailyRepository
 import site.xiaozk.dailyfitness.repository.IUserRepository
 import site.xiaozk.dailyfitness.repository.model.BodyField
-import javax.inject.Inject
 
 /**
  * @author: xiaozhikang
@@ -25,7 +24,7 @@ object SubmitBodyIntent : IDailyBodyIntent
 
 class SubmitDoneIntent(val status: ActionStatus) : IDailyBodyIntent
 
-class AddDailyBodyReducer @Inject constructor(
+class AddDailyBodyReducer(
     private val bodyRepo: IPersonDailyRepository,
     private val userRepo: IUserRepository,
 ) {

@@ -25,13 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -67,7 +64,6 @@ import java.time.format.DateTimeFormatterBuilder
 import java.time.format.TextStyle
 import java.time.temporal.ChronoField
 import java.util.Locale
-import javax.inject.Inject
 
 /**
  * @author: xiaozhikang
@@ -76,8 +72,8 @@ import javax.inject.Inject
 
 @Composable
 fun WorkoutMonthlyPage(month: YearMonth) {
-    val viewModel = hiltViewModel<WorkoutMonthlyPageViewModel, WorkoutMonthlyPageViewModel.Factory>(
-        creationCallback = { it.create(month) }
+    val viewModel = koinViewModel<WorkoutMonthlyPageViewModel>(
+        parameters = { parametersOf(month) },
     )
     val navBackStack = LocalNavBackStack.current
     val systemBack = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
@@ -190,16 +186,11 @@ private fun WorkoutDailyDetailCard(
     }
 }
 
-@HiltViewModel(assistedFactory = WorkoutMonthlyPageViewModel.Factory::class)
-class WorkoutMonthlyPageViewModel @AssistedInject constructor(
+class WorkoutMonthlyPageViewModel(
     private val homeRepo: IDailyWorkoutRepository,
     private val userRepository: IUserRepository,
-    @Assisted month: YearMonth,
+    month: YearMonth,
 ) : ViewModel() {
-    @AssistedFactory
-    interface Factory {
-        fun create(month: YearMonth): WorkoutMonthlyPageViewModel
-    }
 
     private val _month: MutableStateFlow<YearMonth> = MutableStateFlow(month)
 

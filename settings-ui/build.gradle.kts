@@ -1,8 +1,6 @@
 @Suppress("DSL_SCOPE_VIOLATION") // TODO: Remove once KTIJ-19369 is fixed
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
     alias(libs.plugins.compose.compiler)
 }
 
@@ -40,9 +38,8 @@ kotlin {
 }
 
 dependencies {
-    ksp(libs.android.hilt.compiler)
-    implementation(libs.android.hilt.lib)
-    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.koin.core)
+    implementation(libs.koin.core.viewmodel)
     implementation(libs.coroutine.core)
     implementation(libs.datetime)
     implementation(libs.kotlinx.io.core)

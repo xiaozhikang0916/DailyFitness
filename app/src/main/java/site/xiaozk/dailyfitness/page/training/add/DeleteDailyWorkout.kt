@@ -11,13 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,7 +32,6 @@ import site.xiaozk.dailyfitness.repository.model.DailyWorkoutAction
 import site.xiaozk.dailyfitness.utils.getLocalDateTimeFormatter
 import java.time.ZoneId
 import java.util.Locale
-import javax.inject.Inject
 import androidx.compose.ui.platform.LocalLocale
 
 /**
@@ -51,9 +47,9 @@ fun DeleteDailyWorkout(
     val appSnackbarHostState = LocalAppSnackbarHostState.current
     // 本地状态对话框：每次打开重新组合 → 新 key → 独立 VM 实例
     val vmKey = remember { "delete-workout-$workoutId-${UUID.randomUUID()}" }
-    val viewModel = hiltViewModel<DeleteDailyWorkoutViewModel, DeleteDailyWorkoutViewModel.Factory>(
+    val viewModel = koinViewModel<DeleteDailyWorkoutViewModel>(
         key = vmKey,
-        creationCallback = { it.create(workoutId) }
+        parameters = { parametersOf(workoutId) },
     )
     val state = viewModel.flow.collectAsState(initial = null).value
     LaunchedEffect(key1 = Unit) {
@@ -109,16 +105,11 @@ fun DeleteDailyWorkout(
     }
 }
 
-@HiltViewModel(assistedFactory = DeleteDailyWorkoutViewModel.Factory::class)
-class DeleteDailyWorkoutViewModel @AssistedInject constructor(
+class DeleteDailyWorkoutViewModel(
     private val trainRepo: IDailyWorkoutRepository,
     private val userRepo: IUserRepository,
-    @Assisted private val workoutId: Int,
+    workoutId: Int,
 ) : ViewModel() {
-    @AssistedFactory
-    interface Factory {
-        fun create(workoutId: Int): DeleteDailyWorkoutViewModel
-    }
 
     private val _flow = MutableStateFlow(DeleteDailyWorkoutState())
     val flow = _flow.asStateFlow()

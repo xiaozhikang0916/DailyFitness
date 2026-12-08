@@ -2,10 +2,6 @@ package site.xiaozk.dailyfitness.page.body
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,7 +23,6 @@ import site.xiaozk.dailyfitness.repository.model.BodyDataWithDate
 import site.xiaozk.dailyfitness.repository.model.BodyField
 import kotlinx.datetime.YearMonth
 import site.xiaozk.dailyfitness.repository.model.now
-import javax.inject.Inject
 
 /**
  * @author: xiaozhikang
@@ -35,16 +30,11 @@ import javax.inject.Inject
  * @create: 2023/2/26
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel(assistedFactory = BodyViewModel.Factory::class)
-class BodyViewModel @AssistedInject constructor(
+class BodyViewModel(
     private val bodyRepo: IPersonDailyRepository,
     private val userRepo: IUserRepository,
-    @Assisted month: YearMonth,
+    month: YearMonth,
 ) : ViewModel() {
-    @AssistedFactory
-    interface Factory {
-        fun create(month: YearMonth): BodyViewModel
-    }
 
     private val _month: MutableStateFlow<YearMonth> = MutableStateFlow(month)
 

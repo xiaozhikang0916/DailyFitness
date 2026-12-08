@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.LocalActivity
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import site.xiaozk.dailyfitness.R
 import site.xiaozk.dailyfitness.aicoach.ui.AiCoachPageContent
@@ -42,9 +42,9 @@ fun AiCoachHomePage() {
     // (switching tabs clears the nav back stack and its entry-scoped ViewModels).
     val activityOwner = LocalActivity.current as? ViewModelStoreOwner
     val viewModel: AiCoachViewModel = if (activityOwner != null) {
-        hiltViewModel(viewModelStoreOwner = activityOwner)
+        koinViewModel(viewModelStoreOwner = activityOwner)
     } else {
-        hiltViewModel()
+        koinViewModel()
     }
     val state by viewModel.state.collectAsState()
     val a2uiSurfaces by viewModel.a2uiSurfaces.collectAsState()

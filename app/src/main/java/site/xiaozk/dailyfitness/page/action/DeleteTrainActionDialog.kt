@@ -11,13 +11,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +28,6 @@ import site.xiaozk.dailyfitness.nav.LoadFailedSnackbar
 import site.xiaozk.dailyfitness.nav.LocalAppSnackbarHostState
 import site.xiaozk.dailyfitness.repository.ITrainActionRepository
 import site.xiaozk.dailyfitness.repository.model.TrainAction
-import javax.inject.Inject
 
 /**
  * @author: xiaozhikang
@@ -45,9 +41,9 @@ fun DeleteTrainActionDialog(
 ) {
     // 本地状态对话框：每次打开重新组合 → 新 key → 独立 VM 实例
     val vmKey = remember { "delete-train-action-$actionId-${UUID.randomUUID()}" }
-    val viewModel = hiltViewModel<DeleteTrainActionViewModel, DeleteTrainActionViewModel.Factory>(
+    val viewModel = koinViewModel<DeleteTrainActionViewModel>(
         key = vmKey,
-        creationCallback = { it.create(actionId) }
+        parameters = { parametersOf(actionId) },
     )
     val appSnackbarHostState = LocalAppSnackbarHostState.current
     val state = viewModel.flow.collectAsState()
@@ -101,15 +97,10 @@ fun DeleteTrainActionDialog(
     }
 }
 
-@HiltViewModel(assistedFactory = DeleteTrainActionViewModel.Factory::class)
-class DeleteTrainActionViewModel @AssistedInject constructor(
+class DeleteTrainActionViewModel(
     private val trainRepo: ITrainActionRepository,
-    @Assisted private val actionId: Int,
+    actionId: Int,
 ) : ViewModel() {
-    @AssistedFactory
-    interface Factory {
-        fun create(actionId: Int): DeleteTrainActionViewModel
-    }
 
     private val _flow: MutableStateFlow<DeleteActionState> = MutableStateFlow(DeleteActionState())
     val flow = _flow.asStateFlow()

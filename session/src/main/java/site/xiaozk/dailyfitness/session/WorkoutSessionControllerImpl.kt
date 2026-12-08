@@ -16,8 +16,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import site.xiaozk.dailyfitness.repository.IDailyWorkoutRepository
 import site.xiaozk.dailyfitness.repository.IUserRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Default [WorkoutSessionController] implementation.
@@ -31,8 +29,7 @@ import javax.inject.Singleton
  * milestones, this class itself has no Android UI dependency.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-@Singleton
-class WorkoutSessionControllerImpl @Inject constructor(
+class WorkoutSessionControllerImpl(
     private val store: SessionStore,
     private val workoutRepo: IDailyWorkoutRepository,
     private val userRepo: IUserRepository,

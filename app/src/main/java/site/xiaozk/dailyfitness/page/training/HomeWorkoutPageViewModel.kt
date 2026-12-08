@@ -2,7 +2,6 @@ package site.xiaozk.dailyfitness.page.training
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,15 +20,13 @@ import site.xiaozk.dailyfitness.repository.model.User
 import site.xiaozk.dailyfitness.repository.model.now
 import site.xiaozk.dailyfitness.session.WorkoutSessionController
 import site.xiaozk.dailyfitness.session.WorkoutSessionState
-import javax.inject.Inject
 
 /**
  * @author: xiaozhikang
  * @mail: xiaozhikang0916@gmail.com
  * @create: 2023/2/25
  */
-@HiltViewModel
-class HomeWorkoutPageViewModel @Inject constructor(
+class HomeWorkoutPageViewModel(
     private val homeRepo: IDailyWorkoutRepository,
     private val userRepository: IUserRepository,
     private val sessionController: WorkoutSessionController,

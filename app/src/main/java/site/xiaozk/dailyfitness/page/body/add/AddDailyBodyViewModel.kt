@@ -3,7 +3,6 @@ package site.xiaozk.dailyfitness.page.body.add
 import android.util.ArrayMap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -11,15 +10,13 @@ import kotlin.time.Clock
 import site.xiaozk.dailyfitness.base.ActionStatus
 import site.xiaozk.dailyfitness.repository.model.BodyDataRecord
 import site.xiaozk.dailyfitness.repository.model.BodyField
-import javax.inject.Inject
 
 /**
  * @author: xiaozhikang
  * @mail: xiaozhikang0916@gmail.com
  * @create: 2023/2/27
  */
-@HiltViewModel
-class AddDailyBodyViewModel @Inject constructor(
+class AddDailyBodyViewModel(
     private val reducer: AddDailyBodyReducer,
 ) : ViewModel() {
     private val _stateFlow = MutableStateFlow(AddDailyBodyState())

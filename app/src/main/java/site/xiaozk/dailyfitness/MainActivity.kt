@@ -10,19 +10,27 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import dagger.hilt.android.AndroidEntryPoint
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import site.xiaozk.dailyfitness.export.AndroidExportDirectoryProvider
 import site.xiaozk.dailyfitness.nav.NavIntentBus
-import javax.inject.Inject
 
-@AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+/**
+ * Host activity.
+ *
+ * The two dependencies below already come from the Koin graph: `AndroidExportDirectoryProvider`
+ * is a *capability* object that this activity configures through `attachLauncher`. It must be
+ * the exact instance the export ViewModel receives, so it has to be resolved from the same
+ * container - resolving it from Hilt here while the ViewModel resolves it from Koin produced
+ * an unattached provider (export silently returned "no folder").
+ *
+ * Every dependency is resolved from the Koin graph; Hilt is no longer involved here.
+ */
+class MainActivity : ComponentActivity(), KoinComponent {
 
-    @Inject
-    lateinit var navIntentBus: NavIntentBus
+    private val navIntentBus: NavIntentBus by inject()
 
-    @Inject
-    lateinit var exportDirectoryProvider: AndroidExportDirectoryProvider
+    private val exportDirectoryProvider: AndroidExportDirectoryProvider by inject()
 
     private lateinit var exportDirectoryLauncher: ActivityResultLauncher<Uri?>
 

@@ -20,13 +20,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,7 +37,6 @@ import site.xiaozk.dailyfitness.nav.AddSuccessSnackbar
 import site.xiaozk.dailyfitness.nav.LocalAppSnackbarHostState
 import site.xiaozk.dailyfitness.repository.ITrainActionRepository
 import site.xiaozk.dailyfitness.repository.model.TrainPart
-import javax.inject.Inject
 
 /**
  * @author: xiaozhikang
@@ -56,9 +52,9 @@ fun AddTrainPartPage(
 ) {
     // 本地状态对话框：每次打开重新组合 → 新 key → 独立 VM 实例（避免复用上次输入/提交状态）
     val vmKey = remember { "add-train-part-$partId-${UUID.randomUUID()}" }
-    val viewModel = hiltViewModel<AddTrainPartViewModel, AddTrainPartViewModel.Factory>(
+    val viewModel = koinViewModel<AddTrainPartViewModel>(
         key = vmKey,
-        creationCallback = { it.create(partId) }
+        parameters = { parametersOf(partId) },
     )
     val state = viewModel.status.collectAsState()
     val appSnackbarHostState = LocalAppSnackbarHostState.current
@@ -105,15 +101,10 @@ fun AddTrainPartPage(
     )
 }
 
-@HiltViewModel(assistedFactory = AddTrainPartViewModel.Factory::class)
-class AddTrainPartViewModel @AssistedInject constructor(
+class AddTrainPartViewModel(
     private val repo: ITrainActionRepository,
-    @Assisted private val partId: Int,
+    partId: Int,
 ) : ViewModel() {
-    @AssistedFactory
-    interface Factory {
-        fun create(partId: Int): AddTrainPartViewModel
-    }
 
     private val _status = MutableStateFlow(AddTrainPartState())
     val status = _status.asStateFlow()

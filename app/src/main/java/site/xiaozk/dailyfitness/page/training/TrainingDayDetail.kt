@@ -36,7 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import site.xiaozk.dailyfitness.R
@@ -59,8 +60,8 @@ import java.time.ZoneId
  */
 @Composable
 fun TrainingDayDetailPage(date: LocalDate) {
-    val viewModel = hiltViewModel<TrainingDayDetailViewModel, TrainingDayDetailViewModel.Factory>(
-        creationCallback = { it.create(date) }
+    val viewModel = koinViewModel<TrainingDayDetailViewModel>(
+        parameters = { parametersOf(date) },
     )
     val data = viewModel.trainingData
     val navBackStack = LocalNavBackStack.current

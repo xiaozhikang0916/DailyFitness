@@ -3,15 +3,12 @@ package site.xiaozk.dailyfitness.export
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.io.asSink
 import kotlinx.io.buffered
 import site.xiaozk.dailyfitness.settings.ui.ExportDirectoryProvider
 import site.xiaozk.dailyfitness.settings.ui.ExportTarget
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.coroutines.resume
 
 /**
@@ -27,9 +24,8 @@ import kotlin.coroutines.resume
  * document via `DocumentsContract` and exposes its output stream as a kotlinx-io
  * [kotlinx.io.Sink] for `:settings` to write into.
  */
-@Singleton
-class AndroidExportDirectoryProvider @Inject constructor(
-    @ApplicationContext private val context: Context,
+class AndroidExportDirectoryProvider(
+    private val context: Context,
 ) : ExportDirectoryProvider {
 
     private var launchPicker: (() -> Unit)? = null

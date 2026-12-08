@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import site.xiaozk.dailyfitness.nav.LocalNavBackStack
 import site.xiaozk.dailyfitness.settings.ui.ExportDataContent
 import site.xiaozk.dailyfitness.settings.ui.ExportDataViewModel
@@ -22,7 +22,7 @@ import site.xiaozk.dailyfitness.widget.SubPageScaffold
  */
 @Composable
 fun ExportDataPage() {
-    val viewModel: ExportDataViewModel = hiltViewModel()
+    val viewModel: ExportDataViewModel = koinViewModel()
     val state by viewModel.state.collectAsState()
     val navBackStack = LocalNavBackStack.current
     SubPageScaffold(

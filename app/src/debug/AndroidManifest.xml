@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Debug builds start the DI graph with the debug-only modules (seeded database +
+         query logging). Replacing the application class per variant is what keeps that
+         code out of the release compilation unit; Hilt used to do this implicitly through
+         source-set scoped @Module classes. -->
+    <application
+        android:name=".DebugFitnessApplication"
+        tools:replace="android:name" />
+
+</manifest>

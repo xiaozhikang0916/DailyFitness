@@ -2,7 +2,6 @@ package site.xiaozk.dailyfitness.settings.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +11,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import site.xiaozk.dailyfitness.repository.ISettingRepository
 import site.xiaozk.dailyfitness.settings.exportFileName
-import javax.inject.Inject
 
 /**
  * State of the data-export screen.
@@ -35,8 +33,7 @@ data class ExportDataUiState(
  * and the bytes are written by [ISettingRepository]. The ViewModel therefore owns no
  * Android UI types and is unit-testable with fakes.
  */
-@HiltViewModel
-class ExportDataViewModel @Inject constructor(
+class ExportDataViewModel(
     private val settingRepository: ISettingRepository,
     private val directoryProvider: ExportDirectoryProvider,
     private val clock: Clock,

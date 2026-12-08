@@ -5,8 +5,6 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Bridges intents captured by [site.xiaozk.dailyfitness.MainActivity] (cold start
@@ -18,8 +16,7 @@ import javax.inject.Singleton
  * no sticky replay so a restored activity never re-navigates. Buffer keeps at
  * most one pending event (DROP_OLDEST), so rapid taps lose nothing critical.
  */
-@Singleton
-class NavIntentBus @Inject constructor() {
+class NavIntentBus() {
 
     private val _intents = MutableSharedFlow<Intent>(
         replay = 0,

@@ -2,7 +2,6 @@ package site.xiaozk.dailyfitness.settings.ui.ai
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,7 +11,6 @@ import kotlinx.coroutines.launch
 import site.xiaozk.dailyfitness.repository.IAiCoachConfigStore
 import site.xiaozk.dailyfitness.repository.model.AiCoachConfig
 import site.xiaozk.dailyfitness.repository.model.AiCoachModel
-import javax.inject.Inject
 
 /** Draft/loaded state of the AI Coach settings form. */
 data class AiCoachSettingsUiState(
@@ -41,8 +39,7 @@ data class AiCoachSettingsUiState(
  * module dependency on `:ai-coach`. Saving writes through the same store the
  * `AiCoachConfigProvider` observes, so the engine picks the new config up reactively.
  */
-@HiltViewModel
-class AiCoachSettingsViewModel @Inject constructor(
+class AiCoachSettingsViewModel(
     private val configStore: IAiCoachConfigStore,
 ) : ViewModel() {
 

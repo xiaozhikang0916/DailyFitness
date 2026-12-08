@@ -24,7 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import site.xiaozk.dailyfitness.R
 import site.xiaozk.dailyfitness.nav.LocalNavBackStack
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -43,8 +44,8 @@ import site.xiaozk.dailyfitness.widget.SubPageScaffold
  */
 @Composable
 fun TrainPartPage(partId: Int) {
-    val viewModel = hiltViewModel<TrainPartViewModel, TrainPartViewModel.Factory>(
-        creationCallback = { it.create(partId = partId, actionId = -1) }
+    val viewModel = koinViewModel<TrainPartViewModel>(
+        parameters = { parametersOf(partId, -1) },
     )
     val part = viewModel.trainPartStatic.collectAsState(initial = TrainPartStaticPage()).value
     val navBackStack = LocalNavBackStack.current

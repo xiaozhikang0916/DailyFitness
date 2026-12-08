@@ -34,7 +34,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.datetime.LocalDate
@@ -69,8 +70,8 @@ import androidx.compose.ui.platform.LocalLocale
 @Composable
 fun BodyDetailPage() {
     val initialMonth = remember { YearMonth.now() }
-    val viewModel = hiltViewModel<BodyViewModel, BodyViewModel.Factory>(
-        creationCallback = { it.create(initialMonth) }
+    val viewModel = koinViewModel<BodyViewModel>(
+        parameters = { parametersOf(initialMonth) },
     )
 
     val appSnackbarHostState = LocalAppSnackbarHostState.current

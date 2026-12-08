@@ -7,10 +7,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Date
 import kotlin.time.Instant
-import javax.inject.Inject
 
 /**
  * Builds the ongoing session notification and owns the notification channel.
@@ -20,8 +18,8 @@ import javax.inject.Inject
  *  - "add one set" -> [WorkoutSessionNavProvider.pendingIntentAddSet]
  *  - "finish"      -> starts [WorkoutSessionService] with [SessionIntents.ACTION_FINISH]
  */
-class WorkoutSessionNotification @Inject constructor(
-    @ApplicationContext private val context: Context,
+class WorkoutSessionNotification(
+    private val context: Context,
     private val navProvider: WorkoutSessionNavProvider,
 ) {
     fun createChannel() {

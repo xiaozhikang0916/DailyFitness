@@ -25,7 +25,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import kotlinx.datetime.toJavaLocalDate
 import site.xiaozk.calendar.Calendar
 import site.xiaozk.dailyfitness.R
@@ -54,7 +54,7 @@ import java.time.format.FormatStyle
  */
 @Composable
 fun HomeWorkoutPage() {
-    val homeViewModel: HomeWorkoutPageViewModel = hiltViewModel()
+    val homeViewModel: HomeWorkoutPageViewModel = koinViewModel()
     val navBackStack = LocalNavBackStack.current
     val context = LocalContext.current
     val appSnackbarHostState = LocalAppSnackbarHostState.current

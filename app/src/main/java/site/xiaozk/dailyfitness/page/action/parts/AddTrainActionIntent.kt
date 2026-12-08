@@ -11,7 +11,6 @@ import site.xiaozk.dailyfitness.repository.model.TrainAction
 import site.xiaozk.dailyfitness.repository.model.TrainActionWithPart
 import site.xiaozk.dailyfitness.repository.model.TrainPart
 import site.xiaozk.dailyfitness.repository.model.TrainPartGroup
-import javax.inject.Inject
 
 /**
  * @author: xiaozhikang
@@ -32,7 +31,7 @@ data class SubmitFailedIntent(val e: Throwable) : IAddTrainActionIntent
 
 typealias AddTrainResult = IntentResult<AddTrainActionState, IAddTrainActionIntent>
 
-class AddTrainActionReducer @Inject constructor(
+class AddTrainActionReducer(
     private val repo: ITrainActionRepository,
 ) {
     fun reduce(

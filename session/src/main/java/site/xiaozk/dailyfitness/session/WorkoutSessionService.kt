@@ -7,13 +7,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationManagerCompat
-import dagger.hilt.android.AndroidEntryPoint
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Foreground service backing the ongoing session notification.
@@ -26,14 +26,11 @@ import javax.inject.Inject
  *   before the session becomes active.
  * - [SessionIntents.ACTION_FINISH] stops unconditionally.
  */
-@AndroidEntryPoint
-class WorkoutSessionService : Service() {
+class WorkoutSessionService : Service(), KoinComponent {
 
-    @Inject
-    lateinit var controller: WorkoutSessionController
+    private val controller: WorkoutSessionController by inject()
 
-    @Inject
-    lateinit var notification: WorkoutSessionNotification
+    private val notification: WorkoutSessionNotification by inject()
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 

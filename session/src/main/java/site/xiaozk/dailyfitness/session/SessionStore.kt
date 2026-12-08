@@ -5,12 +5,9 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Minimal persisted session state. Everything else (set counts, current action)
@@ -29,9 +26,8 @@ interface SessionStore {
 
 private val Context.sessionDataStore by preferencesDataStore(name = "workout_session")
 
-@Singleton
-class DataStoreSessionStore @Inject constructor(
-    @ApplicationContext private val context: Context,
+class DataStoreSessionStore(
+    private val context: Context,
 ) : SessionStore {
 
     private object Keys {

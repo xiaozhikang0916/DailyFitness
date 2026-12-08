@@ -27,13 +27,10 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -49,7 +46,6 @@ import site.xiaozk.dailyfitness.repository.model.TrainPartGroup
 import site.xiaozk.dailyfitness.widget.DialogPageScaffold
 import site.xiaozk.dailyfitness.widget.LargeDropdownMenu
 import site.xiaozk.dailyfitness.widget.ScaffoldProperty
-import javax.inject.Inject
 
 /**
  * @author: xiaozhikang
@@ -59,8 +55,8 @@ import javax.inject.Inject
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTrainActionPage(partId: Int, actionId: Int) {
-    val viewModel = hiltViewModel<AddTrainActionViewModel, AddTrainActionViewModel.Factory>(
-        creationCallback = { it.create(partId, actionId) }
+    val viewModel = koinViewModel<AddTrainActionViewModel>(
+        parameters = { parametersOf(partId, actionId) },
     )
     val state = viewModel.state.collectAsState().value
     val status = state.status
@@ -174,19 +170,11 @@ private fun CheckedIcon() {
     )
 }
 
-@HiltViewModel(assistedFactory = AddTrainActionViewModel.Factory::class)
-class AddTrainActionViewModel @AssistedInject constructor(
+class AddTrainActionViewModel(
     private val reducer: AddTrainActionReducer,
-    @Assisted("partId") private val partId: Int,
-    @Assisted("actionId") private val actionId: Int,
+    partId: Int,
+    actionId: Int,
 ) : ViewModel() {
-    @AssistedFactory
-    interface Factory {
-        fun create(
-            @Assisted("partId") partId: Int,
-            @Assisted("actionId") actionId: Int,
-        ): AddTrainActionViewModel
-    }
 
     private val _state = MutableStateFlow(AddTrainActionState())
     val state = _state.asStateFlow()

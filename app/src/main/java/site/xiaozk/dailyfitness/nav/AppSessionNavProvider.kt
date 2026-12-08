@@ -3,18 +3,16 @@ package site.xiaozk.dailyfitness.nav
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import dagger.hilt.android.qualifiers.ApplicationContext
 import site.xiaozk.dailyfitness.MainActivity
 import site.xiaozk.dailyfitness.session.SessionIntents
 import site.xiaozk.dailyfitness.session.WorkoutSessionNavProvider
-import javax.inject.Inject
 
 /**
  * App-side [WorkoutSessionNavProvider]: the only place that knows the app's
  * activity and NavKeys. The session module just calls these pending intents.
  */
-class AppSessionNavProvider @Inject constructor(
-    @ApplicationContext private val context: Context,
+class AppSessionNavProvider(
+    private val context: Context,
 ) : WorkoutSessionNavProvider {
 
     override fun pendingIntentAddSet(): PendingIntent =

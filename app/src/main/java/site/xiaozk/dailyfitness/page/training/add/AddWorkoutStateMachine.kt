@@ -2,9 +2,6 @@ package site.xiaozk.dailyfitness.page.training.add
 
 import com.freeletics.flowredux2.FlowReduxStateMachineFactory
 import com.freeletics.flowredux2.initializeWith
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import site.xiaozk.dailyfitness.aicoach.engine.CoachSuggestion
@@ -21,23 +18,19 @@ import site.xiaozk.dailyfitness.repository.model.unit.WeightUnit
  * FlowRedux state machine of the "add one set" page (M3.3-0).
  *
  * Replaces the previous hand-rolled `DailyWorkoutReducer` + `IDailyTrainIntent`.
- * The optional [suggestion] is an assisted dependency: it is baked into the
+ * The optional [suggestion] is a constructor parameter: it is baked into the
  * initial [AddWorkoutUiState] and, once the machine starts, is either used to
  * prefill the form (M3.3 "adopt") or, when `null`, the last recorded action is
- * loaded instead.
+ * loaded instead. It is supplied by Koin through `parametersOf(...)` (the
+ * `@AssistedInject` replacement).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class AddWorkoutStateMachine @AssistedInject constructor(
+class AddWorkoutStateMachine(
     private val workoutRepository: IDailyWorkoutRepository,
     private val trainRepository: ITrainActionRepository,
     private val userRepository: IUserRepository,
-    @Assisted private val suggestion: CoachSuggestion?,
+    private val suggestion: CoachSuggestion?,
 ) : FlowReduxStateMachineFactory<AddWorkoutUiState, AddWorkoutAction>() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(suggestion: CoachSuggestion?): AddWorkoutStateMachine
-    }
 
     init {
         initializeWith(reuseLastEmittedStateOnLaunch = false) {

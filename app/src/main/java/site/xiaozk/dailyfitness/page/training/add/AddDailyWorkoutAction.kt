@@ -34,7 +34,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import kotlinx.coroutines.delay
 import site.xiaozk.dailyfitness.R
 import site.xiaozk.dailyfitness.aicoach.engine.CoachSuggestion
@@ -59,8 +60,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun AddDailyWorkoutAction(suggestion: CoachSuggestion? = null) {
-    val viewModel = hiltViewModel<AddDailyWorkoutViewModel, AddDailyWorkoutViewModel.Factory>(
-        creationCallback = { it.create(suggestion) }
+    val viewModel = koinViewModel<AddDailyWorkoutViewModel>(
+        parameters = { parametersOf(suggestion) },
     )
     val pageState = viewModel.state.collectAsState()
 

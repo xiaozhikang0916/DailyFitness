@@ -1,7 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.serialization)
 }
@@ -72,17 +70,16 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.activity)
-    implementation(libs.android.hilt.lib)
+    implementation(libs.koin.core)
+    implementation(libs.koin.compose.viewmodel)
     implementation(libs.datetime)
     implementation(libs.serializationx.json)
     implementation(libs.kotlinx.io.core)
-    ksp(libs.android.hilt.compiler)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.composeMaterialIconsCore)
     implementation(libs.bundles.androidx.compose)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.flowredux)
     implementation(libs.koog.agents)
@@ -102,4 +99,5 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.coroutine.test)
+    testImplementation(libs.koin.test)
 }

@@ -12,7 +12,7 @@ feature recommends today's plan or the next set using an LLM (DeepSeek by defaul
 - **Language:** Kotlin 2.4.20
 - **UI:** Jetpack Compose (Material 3, Compose BOM `2026.08.00`)
 - **Build:** Gradle (Kotlin DSL) + AGP `9.4.0`, JDK 17, `compileSdk = 37`, `minSdk = 29`
-- **DI:** Hilt 2.60.1 (KSP)
+- **DI:** Koin 4.2.2 (pure Kotlin DSL, no code generation)
 - **Persistence:** Room 2.8.4 + DataStore Preferences
 - **Navigation:** Navigation 3 (`androidx.navigation3`) with type-safe `NavKey` routes
 - **Async:** Kotlin Coroutines / Flow
@@ -63,7 +63,8 @@ Rules of thumb:
 - `:database` **implements** the `:repository` interfaces and is also a KMP module; its
   Android/iOS database construction is wired outside the module.
 - `:settings` and `:ai-coach` are also KMP modules and must stay free of `javax.inject`,
-  Hilt and Android APIs in `commonMain`; platform DI wiring lives in the Android app for now.
+  DI annotations and Android APIs in `commonMain`; DI definitions are plain Koin `module`
+  blocks declared by the owning module, and platform wiring lives in the Android app.
 - `:settings-ui` never touches the platform file picker: the app injects an
   `ExportDirectoryProvider` (implemented with the Storage Access Framework in `:app`).
 - `:app` is the only module that knows about `MainActivity`, `NavKey`s, and concrete DI graphs.
@@ -76,7 +77,7 @@ Rules of thumb:
 app/src/main/java/site/xiaozk/dailyfitness/
 ├── MainActivity.kt              # ComponentActivity, forwards intents to NavIntentBus
 ├── AppHost.kt                   # Root Compose: NavDisplay + composition locals
-├── FitnessApplication.kt        # @HiltAndroidApp
+├── FitnessApplication.kt        # startKoin { appModules(...) + extraModules() }
 ├── nav/                         # Navigation3 routes, intent bus, app-side nav mappers
 ├── page/                        # Screen composables grouped by feature
 │   ├── training/                # Home workout, monthly view, day detail, add-set flow
@@ -86,7 +87,7 @@ app/src/main/java/site/xiaozk/dailyfitness/
 │   └── settings/                # Settings tab, AI settings + data export pages
 ├── widget/                      # Reusable app widgets (scaffold, FAB, dropdown, chips…)
 ├── theme/                       # Compose theme (Color/Type/Theme)
-├── di/                          # App-level Hilt modules (AI Coach HTTP/DataStore/locale)
+├── di/                          # Koin graph: Platform / Database / Domain / ViewModel modules
 ├── base/                        # BaseIntent / IntentResult / ActionStatus contracts
 └── utils/                       # Formatting and unit helpers
 ```
@@ -122,32 +123,58 @@ Composables never touch DAOs directly; ViewModels never reference Android UI typ
 
 Two patterns coexist:
 
-1. **Plain MVVM** for simple/read-mostly screens: `@HiltViewModel` + `Flow`/`StateFlow`
+1. **Plain MVVM** for simple/read-mostly screens: ViewModel + `Flow`/`StateFlow`
    (e.g. `HomeWorkoutPageViewModel`, `BodyViewModel`). UI state is often a `data class`
    with an `ActionStatus` (`Idle`/`Loading`/`Done`/`Failed`) from `base/BaseIntent.kt`.
 2. **FlowRedux 2.x state machines** for stateful flows: implement
    `FlowReduxStateMachineFactory<State, Action>`. The machine instance is **stateless** —
    all durable state travels in the immutable state object (e.g. `AddWorkoutUiState`,
-   `AiCoachUiState`). Use `@AssistedInject` + `@AssistedFactory` when the machine needs
-   constructor parameters (e.g. an AI suggestion prefill). The older hand-rolled
+   `AiCoachUiState`). When the machine needs constructor parameters (e.g. an AI suggestion
+   prefill), take them as normal constructor parameters and pass them from the caller via
+   `koinViewModel(parameters = { parametersOf(...) })` (the old `@AssistedInject` /
+   `@AssistedFactory` pair is gone). The older hand-rolled
    `IIntent`/`IntentResult` + reducer pattern (`base/BaseIntent.kt`) is legacy;
    new stateful flows should prefer FlowRedux.
 
 State machines have focused unit tests (see `*StateMachineTest.kt`).
 
-### Dependency injection (Hilt)
+### Dependency injection (Koin)
 
-- `@HiltAndroidApp` on `FitnessApplication`; `@AndroidEntryPoint` on `MainActivity`.
-- Interface bindings live in `@Module @InstallIn(SingletonComponent::class)` classes:
-  - `:app` `DatabaseBindingsModule` builds `AppDataBase`, exposes the DAOs and binds the
-    `:database` repository implementations; `DatabaseDebugModule` adds the debug asset seed.
-  - `:app` `DomainBindingsModule` temporarily provides the KMP domain objects
-    (`FitnessSettings`, AI Coach config store/provider, LLM session factory, plan executor, engine).
-  - `:app` `di/` binds the app-provided implementations (HTTP client, DataStore, locale).
-- Use `@Binds` for interfaces, `@Provides` for constructed values; annotate singletons.
-- Do **not** add `javax.inject`/Hilt annotations to `:repository`, `:database`, `:settings`
-  or `:ai-coach`: their `commonMain` must compile for iOS. When DI moves to Koin these
-  providers become Koin `single`/`factory` bindings.
+- Single container started in `FitnessApplication.onCreate()`:
+  `startKoin { logger(KoinLogcatLogger(...)); modules(appModules(app) + extraModules()) }`.
+  `appModules()` is the one auditable list of modules; debug builds append
+  `debugDatabaseModule` through `DebugFitnessApplication` (selected by
+  `app/src/debug/AndroidManifest.xml`, so release never references debug code).
+- **Module-owned definitions**: each module declares its own graph next to the code it wires
+  (`session/di/SessionModule.kt`, `settings-ui/di/SettingsUiKoinModule.kt`,
+  `ai-coach-ui/di/AiCoachUiModule.kt`). `:app` owns the host graphs:
+  - `PlatformModule` — every `Context`-dependent capability (app Context, AI Coach `DataStore`
+    behind `named(AI_COACH_DATA_STORE)`, Koog HTTP client, coach locale, `NavIntentBus`,
+    export-directory provider, session nav provider).
+  - `DatabaseModule` — builds `AppDataBase`, exposes the DAOs and binds the `:database`
+    repository implementations; the debug seed is picked up via
+    `getOrNull(named(DEBUG_DATABASE_BUILDER))`.
+  - `DomainModule` — the KMP domain objects (`FitnessSettings`, AI Coach config store/provider,
+    LLM session factory, plan executor, engine).
+  - `ViewModelModule` — app ViewModels + reducers.
+- Choose `single` for stateful/capability objects, `factory` for stateless ones
+  (`AddWorkoutStateMachine`, reducers, `WorkoutSessionNotification`), and `viewModel { }` for
+  ViewModels (cached by the `ViewModelStore`, exactly like Hilt did).
+- Parameters: `viewModel { params -> X(get(), params.get(0)) }` and
+  `koinViewModel(parameters = { parametersOf(arg) })`. Read parameters **by index**, never by
+  type — `partId`/`actionId` are both `Int`. Inside a definition, plain `get()` does not
+  propagate parameters; use `get { parametersOf(...) }`.
+- `koinViewModel()` comes from `koin-compose-viewmodel`, which transitively pulls
+  `koin-android` (appcompat / fragment-ktx / activity-ktx on the app compile classpath). This
+  is a **conscious trade-off**: Hilt used to bring `androidx.fragment` too, so the net
+  dependency change is ~0. Do not "clean it up" without switching `:app` to
+  `koin-core-viewmodel` plus a local `koinViewModel` adapter.
+- `MainActivity` / `WorkoutSessionService` use `KoinComponent` + `by inject()`.
+- Do **not** add DI annotations (`javax.inject`, Hilt, or Koin annotations) to `:repository`,
+  `:database`, `:settings`, `:ai-coach`: their `commonMain` must compile for iOS. Koin
+  definitions there are plain `module { single { ... } }` blocks, identical for every target.
+- Koin resolves at runtime, not compile time: a missing binding fails on first resolution.
+  Keep the affected screen in the smoke checklist when touching the graph.
 
 ### Persistence
 
